@@ -1,11 +1,16 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-lang="en">
+<html lang="en" data-lang="en" data-page-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Biomi Holding website by BAGARI</title>
 <meta name="description" content="A bilingual site for an HVAC engineering holding competing for commercial tenders, built so a specification arrives as a file instead of a phone call.">
 <link rel="canonical" href="https://bagari.studio/work/biomi.html">
+<link rel="alternate" hreflang="en" href="https://bagari.studio/work/biomi.html">
+<link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/work/biomi.html">
+<link rel="alternate" hreflang="x-default" href="https://bagari.studio/work/biomi.html">
+<meta name="ka-title" content="Biomi Holding-ის საიტი, BAGARI">
+<meta name="ka-description" content="ორენოვანი საიტი საინჟინრო ჰოლდინგისთვის, რომელიც კომერციულ ტენდერებში მონაწილეობს: სპეციფიკაცია ფაილად მოდის და არა სატელეფონო ზარად.">
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="Biomi Holding website by BAGARI">
@@ -22,7 +27,7 @@
 
 <link rel="preload" as="font" type="font/woff2" href="../brand/type/futura-display-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../brand/type/futura-text-400.woff2" crossorigin>
-<link rel="stylesheet" href="../css/style.css?v=202609281052">
+<link rel="stylesheet" href="../css/style.css?v=202609281100">
 
 <script>
   /* before first paint, so the page never flashes the wrong edition */
@@ -33,7 +38,7 @@
       var t = localStorage.getItem("bagari-theme");
       if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
       var l = localStorage.getItem("bagari-lang");
-      if (l === "ka" || l === "en") d.setAttribute("data-lang", l);
+      if (d.getAttribute("data-page-lang") === "en" && (l === "ka" || (!l && (navigator.language || "").toLowerCase().indexOf("ka") === 0))) location.replace("/ka" + (location.pathname === "/" ? "/" : location.pathname) + location.search + location.hash);
     } catch (e) {}
   })();
 </script>
@@ -251,6 +256,6 @@
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V2.5M3 7.5L8 2.5l5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>
 </a>
 
-<script src="../js/main.js?v=202609281052"></script>
+<script src="../js/main.js?v=202609281100"></script>
 </body>
 </html>

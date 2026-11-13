@@ -97,7 +97,7 @@
   --blackprint: var(--slate-black);
 
   /* type: Helvetica for Latin, Noto Sans Georgian for Georgian */
-  --font: "Helvetica Neue", Helvetica, Arial, "Noto Sans Georgian", sans-serif;
+  --font: "Noto Sans Georgian", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: var(--font);
 
   /* 8-pt base: 4 · 8 · 16 · 24 · 40 · 64 · 96 · 160 */

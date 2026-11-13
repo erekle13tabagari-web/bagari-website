@@ -24,6 +24,24 @@
   unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
 }
 
+/* Neue Helvetica: Helvetica Neue LT GEO 55 Roman and 75 Bold (Latin + Mkhedruli),
+   hosted ahead of the Monotype web licence the studio is buying. This file has
+   no Mtavruli, so Mtavruli falls through to Noto Sans Georgian above. */
+@font-face {
+  font-family: "Bagari Helvetica";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../brand/type/helvetica-neue-geo-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bagari Helvetica";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../brand/type/helvetica-neue-geo-700.woff2") format("woff2");
+}
+
 /* ---------- tokens ---------- */
 :root {
   /* the four brand colours */
@@ -96,8 +114,8 @@
   --redprint: var(--red);
   --blackprint: var(--slate-black);
 
-  /* type: Neue Helvetica (Georgian: Helvetica Neue LT GEO) where installed; Noto Sans Georgian until the web licence */
-  --font: "Helvetica Neue LT GEO", "Noto Sans Georgian", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* type: Neue Helvetica (hosted), Mtavruli in Noto Sans Georgian */
+  --font: "Bagari Helvetica", "Noto Sans Georgian", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: var(--font);
 
   /* 8-pt base: 4 · 8 · 16 · 24 · 40 · 64 · 96 · 160 */

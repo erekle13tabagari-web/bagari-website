@@ -2,70 +2,84 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://bagari.studio/</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/"/>
   </url>
   <url>
     <loc>https://bagari.studio/ka/</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/"/>
   </url>
   <url>
+    <loc>https://bagari.studio/services</loc>
+    <lastmod>2026-11-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/services"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/services"/>
+  </url>
+  <url>
+    <loc>https://bagari.studio/ka/services</loc>
+    <lastmod>2026-11-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/services"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/services"/>
+  </url>
+  <url>
     <loc>https://bagari.studio/work/biomi.html</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/work/biomi.html"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/work/biomi.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/work/biomi.html"/>
   </url>
   <url>
     <loc>https://bagari.studio/ka/work/biomi.html</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/work/biomi.html"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/work/biomi.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/work/biomi.html"/>
   </url>
   <url>
     <loc>https://bagari.studio/drawings.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/drawings.html"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/drawings.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/drawings.html"/>
   </url>
   <url>
     <loc>https://bagari.studio/ka/drawings.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/drawings.html"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/drawings.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/drawings.html"/>
   </url>
   <url>
     <loc>https://bagari.studio/start</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/start"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/start"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/start"/>
   </url>
   <url>
     <loc>https://bagari.studio/ka/start</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/start"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/start"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/start"/>
   </url>
   <url>
     <loc>https://bagari.studio/privacy.html</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/privacy.html"/>
   </url>
   <url>
     <loc>https://bagari.studio/ka/privacy.html</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/privacy.html"/>

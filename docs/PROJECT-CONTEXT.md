@@ -9,6 +9,74 @@ Decisions and reasoning are recorded faithfully; nothing here is a quote.
 
 ---
 
+## 0. The rebrand (November 2026): read this first
+
+Everything below section 0 describes v2 (Redprint ground, Futura, plates in
+Blueprint and Redprint). The `rebrand` branch replaces all of it with the
+November 2026 brandbook. Where this section and a later one disagree, this
+one is current. `CLAUDE.md` carries the rules in short.
+
+### Decided by Erekle (17 Nov)
+
+- **Homepage ground: green**, as the W2 board has it, with the drawn eye kept
+  and inked in off-white. Inner pages are off-white with green bands.
+- **Headline: "Brands. Websites. Design." / ᲑᲠᲔᲜᲓᲘ. ᲕᲔᲑᲡᲐᲘᲢᲘ. ᲓᲘᲖᲐᲘᲜᲘ.**
+- **Services get their own page, without prices.** The home page lists the
+  eight services in three groups; `services.html` says what each includes.
+  The price follows a short brief.
+- **Font Finder is unlinked until launch:** out of the nav, the Work section,
+  the footer and the sitemap. The pages are still built.
+
+### Decided in the build, and why
+
+- **No red on green.** W2 drew a red button on the green hero, but the final
+  brandbook forbids red on green (2.42:1). On green the main action is the
+  off-white button; the red "Start a project" is the header's button once it
+  is over off-white, and the closing button on inner pages.
+- **The header takes the ground under it,** so it is green over the green
+  bands and off-white elsewhere, instead of one fixed colour fighting both.
+- **The start form asks what you need first** (a checkbox per service), and
+  the website-only question became optional. The choice is sent as
+  `services` (array) and also joined into the existing `tier` field, so the
+  form's backend keeps storing it without a change.
+- **Instagram is back:** @13bagarii, in the contact band and the footer.
+
+### What changed
+
+- `css/style.css` rewritten from scratch on the brandbook's tokens, scale,
+  grid and elements. The Font Finder pages still read it and still work.
+- `index.html` rebuilt: green hero with the eye, marquee, statement, work,
+  services, the four values, studio, green contact band, slate footer.
+- New: `services.html`, `404.html`, `brand/elements/` (rosette, brush rule,
+  pictogram sprite, generated from the mark).
+- `start.html`, `drawings.html`, `privacy.html`, `work/*.html`: the new
+  header, footer and head script; the start form reworked as above.
+- `js/main.js`: header ground, the green page change, no more v2 scrollbar.
+- `build-ka.ps1`: builds `services.html`; keeps the `<html>` swap working
+  when the tag carries more attributes; keeps `#fragments` on asset paths.
+- `sitemap.xml`: Services in, Font Finder out.
+
+### Georgian written in the build: Erekle to check
+
+The services page text in Georgian, and the new home lines (hero lede,
+statement, values, studio, contact), were written here, not taken from the
+price list's Georgian section, which was not on this computer. Use that
+section word for word where it differs.
+
+### Still open
+
+1. The About page, from the v4 copy once it is approved.
+2. Real project photos and one measured result per case.
+3. New OG images from the brandbook (`brand/og/` is v2).
+4. The Font Finder template (its own repo): the new header and footer, and
+   its links back once it launches.
+5. Clean-up: Futura `.woff2`, the old wordmark and monogram SVGs.
+6. Licences: Neue Helvetica and Neue Helvetica Georgian (web), Helvetica Bold
+   (desktop), before the site is public.
+7. Going live: how `rebrand` replaces the holding page on `main`.
+
+---
+
 ## 1. What this is
 
 Bilingual (Georgian / English) site for **BAGARI**, a one-person design and

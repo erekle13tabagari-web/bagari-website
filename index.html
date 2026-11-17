@@ -1,23 +1,24 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-lang="en" data-page-lang="en">
+<html lang="en" data-lang="en" data-page-lang="en" data-header="green">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BAGARI design and development studio, Tbilisi</title>
-<meta name="description" content="Bilingual websites that turn attention into direct bookings. A Tbilisi design and development studio: Georgian and English as equals, built as one system.">
+<title>BAGARI STUDIO · Brands, websites and design, Tbilisi</title>
+<meta name="description" content="Bagari is a design studio in Tbilisi. We design brands and websites, and build them too: identities, brandbooks, custom websites and design consulting, in Georgian and English.">
 <link rel="canonical" href="https://bagari.studio/">
 <link rel="alternate" hreflang="en" href="https://bagari.studio/">
 <link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/">
 <link rel="alternate" hreflang="x-default" href="https://bagari.studio/">
-<meta name="ka-title" content="ბაგარი სტუდიო · BAGARI, დიზაინისა და დეველოპმენტის სტუდია, თბილისი">
-<meta name="ka-description" content="ბაგარი სტუდიო (BAGARI): ორენოვანი საიტები, რომლებიც ყურადღებას პირდაპირ ჯავშნებად აქცევს. თბილისის სტუდია: ქართული და ინგლისური თანასწორად, დიზაინი, ტექსტი და კოდი ერთ სისტემად.">
+<meta name="ka-title" content="ბაგარი სტუდიო · ბრენდი, ვებსაიტი და დიზაინი, თბილისი">
+<meta name="ka-description" content="ბაგარი თბილისის დიზაინ-სტუდიაა. ვქმნით ბრენდებს და ვებსაიტებს და თავადვე ვაწყობთ: იდენტობა, ბრენდბუქი, ინდივიდუალური ვებსაიტები და დიზაინ-კონსულტაცია, ქართულად და ინგლისურად.">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="BAGARI design and development studio, Tbilisi">
-<meta property="og:description" content="Bilingual websites that turn attention into direct bookings.">
+<meta property="og:title" content="BAGARI STUDIO · Brands, websites and design, Tbilisi">
+<meta property="og:description" content="We design brands and websites, and build them too.">
 <meta property="og:image" content="https://bagari.studio/brand/og/bagari-og.png">
 <meta property="og:url" content="https://bagari.studio/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E3B33">
 
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
 <link rel="icon" href="/brand/logo/favicon-96.png?v=3" type="image/png" sizes="96x96">
@@ -27,15 +28,16 @@
 
 <link rel="preload" as="font" type="font/woff2" href="brand/type/helvetica-neue-geo-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="brand/type/helvetica-neue-geo-700.woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202610281356">
+<link rel="stylesheet" href="css/style.css?v=202611172300">
 
 <script>
-  /* before first paint, so the page never flashes the wrong edition */
+  /* before first paint: the edition, the language, the page change and the logo, once */
   (function () {
     var d = document.documentElement;
     d.classList.add("js");
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
-      /* the mark paints itself once per visit (brandbook: never looped) */
+      if (sessionStorage.getItem("bagari-wipe")) { sessionStorage.removeItem("bagari-wipe"); if (!still) d.classList.add("wipe-in"); }
       if (sessionStorage.getItem("bagari-drawn")) d.classList.add("drawn");
       else sessionStorage.setItem("bagari-drawn", "1");
     } catch (e) {}
@@ -54,21 +56,21 @@
     {
       "@type": "Organization",
       "@id": "https://bagari.studio/#studio",
-      "name": "BAGARI",
-      "alternateName": ["ბაგარი", "ბაგარი სტუდიო", "ბაგარი სტუდია", "BAGARI Studio", "Bagari Studio"],
-      "description": "Design and development studio in Tbilisi: bilingual Georgian and English websites, designed, written and built as one system.",
+      "name": "BAGARI STUDIO",
+      "alternateName": ["ბაგარი სტუდიო", "ბაგარი", "BAGARI", "Bagari Studio"],
+      "description": "Design studio in Tbilisi: brand identities, brandbooks, custom websites and design consulting, in Georgian and English.",
       "url": "https://bagari.studio/",
       "logo": "https://bagari.studio/brand/logo/bagari-app-icon-512.png",
       "email": "hello@bagari.studio",
+      "sameAs": ["https://instagram.com/13bagarii"],
       "founder": { "@type": "Person", "name": "Erekle Tabagari", "alternateName": "ერეკლე თაბაგარი" },
       "address": { "@type": "PostalAddress", "addressLocality": "Tbilisi", "addressCountry": "GE" },
-      "areaServed": "GE",
       "knowsLanguage": ["ka", "en"]
     },
     {
       "@type": "WebSite",
       "@id": "https://bagari.studio/#site",
-      "name": "BAGARI",
+      "name": "BAGARI STUDIO",
       "alternateName": ["ბაგარი სტუდიო", "Bagari Studio"],
       "url": "https://bagari.studio/",
       "inLanguage": ["en", "ka"],
@@ -80,31 +82,27 @@
 </head>
 <body>
 
+<a class="skip" href="#main"><span class="l en">Skip to content</span><span class="l ka">შინაარსზე გადასვლა</span></a>
+
 <header class="site-header">
+  <a class="brand" href="#top">BAGARI STUDIO</a>
   <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="menuPanel">
-    <svg class="menu-open-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 4.5h16M1 13.5h16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    <svg class="menu-open-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 5h16M1 13h16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
     <svg class="menu-close-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
   </button>
-
-  <a class="brand" href="#top">BAGARI</a>
-
   <div class="header-panel" id="menuPanel">
-    <nav class="site-nav nav-left">
-      <a class="btn-cta nav-ff" href="tools/font-finder.html"><span class="l en">Font Finder</span><span class="l ka">ᲨᲠᲘᲤᲢᲔᲑᲘᲡ ᲛᲐᲫᲘᲔᲑᲔᲚᲘ</span></a>
-      <a href="#work"><span class="l en">Work</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲔᲑᲘ</span></a>
-      <a href="#capabilities"><span class="l en">Capabilities</span><span class="l ka">ᲡᲔᲠᲕᲘᲡᲔᲑᲘ</span></a>
-    </nav>
-
-    <div class="site-nav nav-right">
+    <nav class="site-nav nav-left" aria-label="Main">
+      <a href="#work"><span class="l en">Work</span><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span></a>
+      <a href="services.html"><span class="l en">Services</span><span class="l ka">ᲡᲔᲠᲕᲘᲡᲔᲑᲘ</span></a>
       <a href="#studio"><span class="l en">Studio</span><span class="l ka">ᲡᲢᲣᲓᲘᲐ</span></a>
       <a href="#contact"><span class="l en">Contact</span><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></a>
+    </nav>
+    <div class="site-nav nav-right">
       <div class="tools">
+        <button class="tool" id="langToggle" aria-label="Switch language"><span class="l en">ᲥᲐᲠ</span><span class="l ka">ENG</span></button>
         <button class="tool" id="themeToggle" aria-label="Switch surface">
           <svg class="theme-icon-light" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"/></svg>
           <svg class="theme-icon-dark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z"/></svg>
-        </button>
-        <button class="tool" id="langToggle" aria-label="Switch language">
-          <span class="l en">KA</span><span class="l ka">ENG</span>
         </button>
       </div>
       <a class="btn-cta" href="start.html"><span class="l en">Start a project</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲘᲡ ᲓᲐᲬᲧᲔᲑᲐ</span></a>
@@ -112,88 +110,91 @@
   </div>
 </header>
 
-<main id="top">
+<main id="main">
 
   <!-- ============ HERO ============
-       Off-white, the three words on the left, the drawn eye on the right. The
-       header mark paints itself on once per visit (brandbook, Logo animation). -->
-  <section class="hero hero-v2">
+       Green, Georgian first on the Georgian page. The three words wipe up one
+       after another; the drawn eye, inked in off-white, follows the pointer and
+       blinks. Red never sits on green, so the main action here is off-white. -->
+  <section class="hero-home ground-green" id="top">
     <div class="hero-inner">
       <p class="hero-eyebrow label rv">
         <span class="l en">Bagari Studio · Tbilisi</span>
         <span class="l ka">ᲑᲐᲒᲐᲠᲘ ᲡᲢᲣᲓᲘᲝ · ᲗᲑᲘᲚᲘᲡᲘ</span>
       </p>
-      <h1 class="hero-title">
+      <h1 class="display hero-title">
         <span class="wipe" style="--rv-delay:0ms"><span><span class="l en">Brands.</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ.</span></span></span>
         <span class="wipe" style="--rv-delay:80ms"><span><span class="l en">Websites.</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ.</span></span></span>
         <span class="wipe" style="--rv-delay:160ms"><span><span class="l en">Design.</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ.</span></span></span>
       </h1>
-      <p class="hero-lede rv" style="--rv-delay:240ms">
-        <span class="l en">Identity, websites and design for businesses in Georgia, with Georgian and English as equals. Drawn, written and built by one studio.</span>
-        <span class="l ka">იდენტობა, ვებსაიტები და დიზაინი საქართველოს ბიზნესებისთვის, ქართული და ინგლისური თანასწორად. ერთი სტუდია ხატავს, წერს და აწყობს.</span>
+      <p class="lede hero-lede rv" style="--rv-delay:240ms">
+        <span class="l en">We design brands and websites, and build them too: from the first idea to working code, in Georgian and English.</span>
+        <span class="l ka">ვქმნით ბრენდებს და ვებსაიტებს და თავადვე ვაწყობთ: პირველი იდეიდან მომუშავე კოდამდე, ქართულად და ინგლისურად.</span>
       </p>
       <p class="hero-actions rv" style="--rv-delay:320ms">
-        <a class="btn btn-solid" href="#work"><span class="l en">See the work</span><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span><svg class="btn-arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
-        <a class="btn btn-ghost" href="#capabilities"><span class="l en">What we do</span><span class="l ka">ᲠᲐᲡ ᲕᲐᲙᲔᲗᲔᲑᲗ</span><svg class="btn-arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+        <a class="btn btn-solid" href="start.html"><span class="l en">Start a project</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲘᲡ ᲓᲐᲬᲧᲔᲑᲐ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#work"><span class="l en">See the work</span><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span></a>
       </p>
     </div>
 
-    <!-- the signature: the drawn eye follows the pointer and blinks (brandbook, Motion system: kept) -->
     <div class="hero-art" aria-hidden="true" data-art-rest="brand/art/look-rest.svg" data-art-eye-open="brand/art/look-eye-open.svg" data-art-eye-closed="brand/art/look-eye-closed.svg" data-art-iris="brand/art/look-iris.svg">
       <div class="ink"></div>
     </div>
   </section>
 
-  <!-- ============ MARQUEE ============ (the mark is the separator) -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span class="marquee-item"><span class="l en">Brands</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Websites</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Design</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Two languages</span><span class="l ka">ᲝᲠᲘ ᲔᲜᲐ</span></span>
-      <span class="marquee-item"><span class="l en">One system</span><span class="l ka">ᲔᲠᲗᲘ ᲡᲘᲡᲢᲔᲛᲐ</span></span>
-      <span class="marquee-item"><span class="l en">Brands</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Websites</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Design</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Two languages</span><span class="l ka">ᲝᲠᲘ ᲔᲜᲐ</span></span>
-      <span class="marquee-item"><span class="l en">One system</span><span class="l ka">ᲔᲠᲗᲘ ᲡᲘᲡᲢᲔᲛᲐ</span></span>
+  <!-- ============ MARQUEE ============ the claims in a loop, the mark between them -->
+  <div class="marquee ground-green" aria-hidden="true">
+    <div class="marquee-lean">
+      <div class="marquee-track">
+        <span class="marquee-item"><span class="l en">Brands</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></span>
+        <span class="marquee-item"><span class="l en">Websites</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ</span></span>
+        <span class="marquee-item"><span class="l en">Design</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ</span></span>
+        <span class="marquee-item"><span class="l en">Two languages</span><span class="l ka">ᲝᲠᲘ ᲔᲜᲐ</span></span>
+        <span class="marquee-item"><span class="l en">One system</span><span class="l ka">ᲔᲠᲗᲘ ᲡᲘᲡᲢᲔᲛᲐ</span></span>
+        <span class="marquee-item"><span class="l en">Made with heart</span><span class="l ka">ᲨᲔᲥᲛᲜᲘᲚᲘ ᲒᲣᲚᲘᲗ</span></span>
+        <span class="marquee-item"><span class="l en">Brands</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></span>
+        <span class="marquee-item"><span class="l en">Websites</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ</span></span>
+        <span class="marquee-item"><span class="l en">Design</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ</span></span>
+        <span class="marquee-item"><span class="l en">Two languages</span><span class="l ka">ᲝᲠᲘ ᲔᲜᲐ</span></span>
+        <span class="marquee-item"><span class="l en">One system</span><span class="l ka">ᲔᲠᲗᲘ ᲡᲘᲡᲢᲔᲛᲐ</span></span>
+        <span class="marquee-item"><span class="l en">Made with heart</span><span class="l ka">ᲨᲔᲥᲛᲜᲘᲚᲘ ᲒᲣᲚᲘᲗ</span></span>
+      </div>
     </div>
   </div>
 
-  <!-- ============ STATEMENT ============ -->
-  <section class="section">
+  <!-- ============ STATEMENT ============
+       "Made with heart" as a philosophy. უ♥ოდ reads უგულოდ, "without heart". -->
+  <section class="section" id="statement">
     <div class="statement">
-      <!-- the studio's line: "made with ♥" as a philosophy. უ♥ოდ reads უგულოდ, "without heart" -->
-      <h2 class="display rv">
-        <span class="l en"><span class="line">It doesn’t work without <svg class="heart" viewBox="2 3 20 18.4" role="img" aria-label="heart"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>.</span></span>
-        <span class="l ka"><span class="line">Უ<svg class="heart" viewBox="2 3 20 18.4" role="img" aria-label="ᲒᲣᲚ"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>ᲝᲓ ᲐᲠ ᲒᲐᲛᲝᲓᲘᲡ</span></span>
+      <h2 class="title rv">
+        <span class="l en">It doesn’t work without&nbsp;<svg class="heart" viewBox="2 3 20 18.4" role="img" aria-label="heart"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>.</span>
+        <span class="l ka">Უ<svg class="heart" viewBox="2 3 20 18.4" role="img" aria-label="ᲒᲣᲚ"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>ᲝᲓ ᲐᲠ ᲒᲐᲛᲝᲓᲘᲡ.</span>
       </h2>
       <p class="lede rv" style="--rv-delay:120ms">
-        <span class="l en">You can tell when nobody cared: the words say nothing, the Georgian falls apart, the form goes unanswered. We draw, write and build every page ourselves and keep looking after it once it is live, because the people who visit can feel the difference.</span>
-        <span class="l ka">ეტყობა, როცა არავის აინტერესებდა: ტექსტი არაფერს ამბობს, ქართული იშლება, ფორმას არავინ პასუხობს. ყველა გვერდს თავად ვხატავთ, ვწერთ და ვაწყობთ და გაშვების შემდეგაც ვუვლით, რადგან სტუმარი ამ განსხვავებას გრძნობს.</span>
+        <span class="l en">You can tell when nobody cared: a logo that could belong to anyone, words that say nothing, Georgian that falls apart. We draw, write and build every piece ourselves, because the people who meet your brand can feel the difference.</span>
+        <span class="l ka">ეტყობა, როცა არავის აინტერესებდა: ლოგო, რომელიც ნებისმიერს შეიძლება ეკუთვნოდეს, ტექსტი, რომელიც არაფერს ამბობს, და ქართული, რომელიც იშლება. ყველაფერს თავად ვხატავთ, ვწერთ და ვაწყობთ, რადგან ვინც თქვენს ბრენდს ხვდება, ამ განსხვავებას გრძნობს.</span>
       </p>
     </div>
   </section>
 
   <!-- ============ WORK ============ -->
   <section class="section" id="work">
-    <div class="section-head rv">
-      <h2><span class="l en">Selected work</span><span class="l ka">ᲠᲩᲔᲣᲚᲘ ᲞᲠᲝᲔᲥᲢᲔᲑᲘ</span></h2>
-      <span class="section-num label">01</span>
+    <p class="labelbar" aria-hidden="true"><span class="lb-n">01</span><span lang="en">Work</span><span lang="ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span></p>
+    <div class="sec-head split">
+      <h2 class="title rv"><span class="l en">Selected work</span><span class="l ka">რჩეული ნამუშევრები</span></h2>
+      <p class="lede rv" style="--rv-delay:100ms">
+        <span class="l en">Brands and websites for businesses that want to look and work like no one else.</span>
+        <span class="l ka">ბრენდები და ვებსაიტები ბიზნესებისთვის, რომლებსაც სურთ, არავის ჰგავდნენ, არც იერით და არც საქმით.</span>
+      </p>
     </div>
 
-    <div class="work-carousel rv" data-carousel>
-      <div class="work-track">
-
-      <article class="work-card">
+    <div class="work-grid">
+      <article class="work-card rv">
         <a class="work-item" href="work/biomi.html">
-          <figure class="plate plate-blue plate-split">
-            <div class="case-plate-side">
-              <div class="client-logo" role="img" aria-label="Biomi Holding"><span class="l en" style="--logo:url('../brand/clients/biomi-en.svg');aspect-ratio:402.61/74.97"></span><span class="l ka" style="--logo:url('../brand/clients/biomi-ka.svg');aspect-ratio:494.02/74.89"></span></div>
-              <div class="ink" style="--art:url('../brand/art/bagari-art-ancient-texts.svg')" aria-hidden="true"></div>
-            </div>
-            <!-- the site itself (a capture; the card already links to the case study) -->
-            <span class="site-preview" aria-hidden="true">
+          <figure class="plate plate-green" data-scrub>
+            <div class="ink plate-bleed" style="--art:url('../brand/art/bagari-art-ancient-texts.svg')" aria-hidden="true"></div>
+            <div class="client-logo client-logo-corner" role="img" aria-label="Biomi Holding"><span class="l en" style="--logo:url('../brand/clients/biomi-en.svg');aspect-ratio:402.61/74.97"></span><span class="l ka" style="--logo:url('../brand/clients/biomi-ka.svg');aspect-ratio:494.02/74.89"></span></div>
+            <span class="plate-site site-preview" aria-hidden="true">
               <span class="site-preview-view">
                 <img class="l en" data-src="work/img/biomi-home-en.webp" alt="" width="960" height="3957">
                 <img class="l ka" data-src="work/img/biomi-home-ka.webp" alt="" width="960" height="4149">
@@ -201,155 +202,135 @@
             </span>
           </figure>
           <div class="work-meta">
-            <h3 class="work-title">Biomi Holding</h3>
-            <p class="work-tags label">
-              <span class="l en">Engineering · B2B · KA / EN</span>
-              <span class="l ka">ᲘᲜᲟᲘᲜᲔᲠᲘᲐ · B2B · KA / EN</span>
+            <div class="work-meta-row">
+              <h3 class="work-title">Biomi Holding</h3>
+              <p class="work-tags label"><span class="l en">Engineering · B2B · KA / EN</span><span class="l ka">ᲘᲜᲟᲘᲜᲔᲠᲘᲐ · B2B · KA / EN</span></p>
+            </div>
+            <p class="work-desc">
+              <span class="l en">Twenty years and 1,200+ projects, competing for commercial tenders. The enquiry form takes the specification as a file, not a phone call.</span>
+              <span class="l ka">ოცი წელი და 1200+ პროექტი, კომერციულ ტენდერებში. ფორმა სპეციფიკაციას ფაილად იღებს და არა სატელეფონო ზარად.</span>
             </p>
+            <span class="arrow-link"><span class="l en">Case study</span><span class="l ka">ᲥᲔᲘᲡᲘ</span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></span>
           </div>
         </a>
-        <p class="lede" style="max-width:52ch;margin-top:var(--s-3)">
-          <span class="l en">Twenty years and 1,200+ projects, competing for commercial tenders. The enquiry form takes the specification as a file, not a phone call. Live at biomi.ge.</span>
-          <span class="l ka">ოცი წელი და 1200+ პროექტი, კომერციულ ტენდერებში. ფორმა სპეციფიკაციას ფაილად იღებს და არა სატელეფონო ზარად. საიტი: biomi.ge.</span>
-        </p>
         <!-- SLOT: the measured result. Restore the .work-result row here once
              the real number exists. Nothing goes live until it is real. -->
       </article>
 
-      <article class="work-card">
+      <article class="work-card rv" style="--rv-delay:120ms">
         <a class="work-item" href="https://erekle13tabagari-web.github.io/varazi-restaurant-website/index.html" target="_blank" rel="noopener">
-          <figure class="plate plate-ink">
+          <figure class="plate plate-slate plate-tall" data-scrub>
             <div class="ink" style="--art:url('../brand/art/bagari-art-racing-thoughts.svg')" aria-hidden="true"></div>
           </figure>
           <div class="work-meta">
-            <h3 class="work-title">Varazi</h3>
-            <p class="work-tags label">
-              <span class="l en">Restaurant · Hospitality · KA / EN</span>
-              <span class="l ka">ᲠᲔᲡᲢᲝᲠᲐᲜᲘ · ᲡᲢᲣᲛᲐᲠᲗᲛᲝᲧᲕᲐᲠᲔᲝᲑᲐ · KA / EN</span>
+            <div class="work-meta-row">
+              <h3 class="work-title">Varazi</h3>
+              <p class="work-tags label"><span class="l en">Restaurant · KA / EN</span><span class="l ka">ᲠᲔᲡᲢᲝᲠᲐᲜᲘ · KA / EN</span></p>
+            </div>
+            <p class="work-desc">
+              <span class="l en">Three decades of reputation and no way for a guest to book a table. We built the site around the reservation.</span>
+              <span class="l ka">ოცდაათწლიანი რეპუტაცია და სტუმრისთვის მაგიდის დაჯავშნის ვერანაირი გზა. საიტი ჯავშნის გარშემო ავაწყვეთ.</span>
             </p>
+            <span class="arrow-link"><span class="l en">Visit the site</span><span class="l ka">ᲡᲐᲘᲢᲘᲡ ᲜᲐᲮᲕᲐ</span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-outward"/></svg></span>
           </div>
         </a>
-        <p class="lede" style="max-width:52ch;margin-top:var(--s-3)">
-          <span class="l en">Three decades of reputation and no way for a guest to book a table. We built the site around the reservation.</span>
-          <span class="l ka">ოცდაათწლიანი რეპუტაცია და სტუმრისთვის მაგიდის დაჯავშნის ვერანაირი გზა. საიტი ჯავშნის გარშემო ავაწყვეთ.</span>
-        </p>
         <!-- SLOT: the measured result. Restore the .work-result row here once
              the real number exists. Nothing goes live until it is real. -->
       </article>
-
-      <article class="work-card">
-        <a class="work-item" href="work/font-finder.html">
-          <figure class="plate plate-ink plate-split">
-            <div class="case-plate-side">
-              <div class="ink plate-art" style="--art:url('../brand/art/bagari-art-three-eyed.svg')" aria-hidden="true"></div>
-              <div class="plate-specimens" aria-hidden="true">
-                <span class="ink" style="--art:url('/tools/fonts/img/bpg-excelsior-black-card.webp');aspect-ratio:8"></span>
-                <span class="ink" style="--art:url('/tools/fonts/img/bpg-glaho-card.webp');aspect-ratio:6.677"></span>
-                <span class="ink" style="--art:url('/tools/fonts/img/alk-sanet-card.webp');aspect-ratio:9.932"></span>
-                <span class="ink" style="--art:url('/tools/fonts/img/bpg-banner-caps-card.webp');aspect-ratio:10.682"></span>
-                <span class="ink" style="--art:url('/tools/fonts/img/bpg-dedaena-nonblock-card.webp');aspect-ratio:4.589"></span>
-              </div>
-            </div>
-            <!-- the tool with a real answer (a capture; the card links to the case study) -->
-            <span class="site-preview preview-stone" aria-hidden="true">
-              <span class="site-preview-view">
-                <img class="l en" data-src="work/img/font-finder-tool-en.webp" alt="" width="960" height="1779">
-                <img class="l ka" data-src="work/img/font-finder-tool-ka.webp" alt="" width="960" height="1875">
-              </span>
-            </span>
-          </figure>
-          <div class="work-meta">
-            <h3 class="work-title"><span class="l en">Font Finder</span><span class="l ka">ᲨᲠᲘᲤᲢᲔᲑᲘᲡ ᲛᲐᲫᲘᲔᲑᲔᲚᲘ</span></h3>
-            <p class="work-tags label">
-              <span class="l en">Tool · Machine learning · KA / EN</span>
-              <span class="l ka">ᲘᲜᲡᲢᲠᲣᲛᲔᲜᲢᲘ · ᲛᲐᲜᲥᲐᲜᲣᲠᲘ ᲡᲬᲐᲕᲚᲔᲑᲐ · KA / EN</span>
-            </p>
-          </div>
-        </a>
-        <p class="lede" style="max-width:52ch;margin-top:var(--s-3)">
-          <span class="l en">Frame the words in a photo of Georgian text: it names the typeface among 257 Georgian fonts, shows each match in its own letters and reads the text. Trained and built here, free to use.</span>
-          <span class="l ka">მონიშნეთ სიტყვები ქართული ტექსტის ფოტოზე: ინსტრუმენტი 257 ქართულ შრიფტს შორის ამოიცნობს შრიფტს, თითოეულ ვარიანტს საკუთარი ასოებით გაჩვენებთ და წაიკითხავს ტექსტს. აქ გაწვრთნილი და აწყობილი, უფასოდ.</span>
-        </p>
-      </article>
-
-      </div>
     </div>
   </section>
 
-  <!-- ============ CAPABILITIES ============ -->
-  <section class="section relief" id="capabilities">
-    <div class="section-head rv">
-      <h2><span class="l en">Capabilities</span><span class="l ka">ᲡᲔᲠᲕᲘᲡᲔᲑᲘ</span></h2>
-      <span class="section-num label">02</span>
+  <!-- ============ SERVICES ============ the list; what each includes is on services.html -->
+  <section class="section ground-green" id="services">
+    <p class="labelbar" aria-hidden="true"><span class="lb-n">02</span><span lang="en">Services</span><span lang="ka">ᲡᲔᲠᲕᲘᲡᲔᲑᲘ</span></p>
+    <div class="sec-head split">
+      <h2 class="title rv"><span class="l en">We design brands and websites, and build them&nbsp;too.</span><span class="l ka">ვქმნით ბრენდებს და ვებსაიტებს და თავადვე ვაწყობთ.</span></h2>
+      <p class="lede rv" style="--rv-delay:100ms">
+        <span class="l en">From the first idea to working code, as one small team. Every brand starts from its own story.</span>
+        <span class="l ka">პირველი იდეიდან მომუშავე კოდამდე, ერთ პატარა გუნდად. ყველა ბრენდი საკუთარი ისტორიით იწყება.</span>
+      </p>
     </div>
 
-    <div class="levels">
-      <a class="level rv" data-level="blueprint" href="start.html?tier=blueprint">
-        <p class="tic">#1</p>
-        <h3 class="level-name">Blueprint</h3>
-        <p class="level-for">
-          <span class="l en">For a business that needs to be taken seriously online, quickly.</span>
-          <span class="l ka">ბიზნესისთვის, რომელსაც სწრაფად სჭირდება, რომ ონლაინ სერიოზულად აღიქვამდნენ.</span>
-        </p>
-        <ul>
-          <li><span class="l en">Single-page site on our design system</span><span class="l ka">ერთგვერდიანი საიტი ჩვენს დიზაინ-სისტემაზე</span></li>
-          <li><span class="l en">Bilingual: Georgian &amp; English</span><span class="l ka">ორენოვანი: ქართული და ინგლისური</span></li>
-          <li><span class="l en">Fast and correct on real phones</span><span class="l ka">სწრაფი და გამართული ნამდვილ ტელეფონებზე</span></li>
-          <li><span class="l en">Contact form, Maps, WhatsApp</span><span class="l ka">საკონტაქტო ფორმა, Maps, WhatsApp</span></li>
-          <li><span class="l en">SEO and Google Business setup</span><span class="l ka">SEO და Google Business</span></li>
+    <div class="svc-groups">
+      <div class="svc-group rv">
+        <div class="svc-group-head">
+          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-brush"/></svg>
+          <h3 class="label"><span class="l en">Brand</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></h3>
+        </div>
+        <ul class="svc-list">
+          <li><a href="services.html#logo"><span class="n">01</span><span class="t"><span class="l en">Logo design</span><span class="l ka">ლოგოს დიზაინი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
+          <li><a href="services.html#mini-guide"><span class="n">02</span><span class="t"><span class="l en">Logo and mini guide</span><span class="l ka">ლოგო და მინი-გაიდი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
+          <li><a href="services.html#identity"><span class="n">03</span><span class="t"><span class="l en">Full identity with brandbook</span><span class="l ka">სრული იდენტობა და ბრენდბუქი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
         </ul>
-        <p class="level-cta label"><span class="l en">Start with Blueprint</span><span class="l ka">დავიწყოთ Blueprint-ით</span> <span class="arrow" aria-hidden="true">→</span></p>
-      </a>
+      </div>
 
-      <a class="level rv" data-level="redprint" href="start.html?tier=redprint" style="--rv-delay:100ms">
-        <p class="level-badge label"><span class="l en">Recommended</span><span class="l ka">ᲠᲔᲙᲝᲛᲔᲜᲓᲔᲑᲣᲚᲘ</span></p>
-        <p class="tic">#2</p>
-        <h3 class="level-name">Redprint</h3>
-        <p class="level-for">
-          <span class="l en">For a business whose site has to do a job, not just exist.</span>
-          <span class="l ka">ბიზნესისთვის, რომლის საიტმაც საქმე უნდა აკეთოს და არა უბრალოდ არსებობდეს.</span>
-        </p>
-        <ul>
-          <li><span class="l en">Custom design, drawn for your business</span><span class="l ka">ინდივიდუალური დიზაინი, თქვენი ბიზნესისთვის შექმნილი</span></li>
-          <li><span class="l en">Full multi-section site</span><span class="l ka">სრული, მრავალსექციიანი საიტი</span></li>
-          <li><span class="l en">One real business function: booking, menu, enquiry with file upload</span><span class="l ka">ერთი რეალური ბიზნეს-ფუნქცია: ჯავშანი, მენიუ, ფორმა ფაილის ატვირთვით</span></li>
-          <li><span class="l en">Copywriting in both languages</span><span class="l ka">ტექსტები ორივე ენაზე</span></li>
-          <li><span class="l en">Performance, accessibility and SEO pass</span><span class="l ka">სისწრაფის, წვდომადობისა და SEO-ს გამართვა</span></li>
+      <div class="svc-group rv" style="--rv-delay:100ms">
+        <div class="svc-group-head">
+          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-website"/></svg>
+          <h3 class="label"><span class="l en">Web</span><span class="l ka">ᲕᲔᲑᲘ</span></h3>
+        </div>
+        <ul class="svc-list">
+          <li><a href="services.html#web"><span class="n">04</span><span class="t"><span class="l en">Web development</span><span class="l ka">ვებ-დეველოპმენტი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
+          <li><a href="services.html#front-end"><span class="n">05</span><span class="t"><span class="l en">Front end only</span><span class="l ka">მხოლოდ ფრონტენდი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
+          <li><a href="services.html#apps"><span class="n">06</span><span class="t"><span class="l en">UI/UX and apps</span><span class="l ka">UI/UX და აპლიკაციები</span> <span class="soon label"><span class="l en">Soon</span><span class="l ka">ᲛᲐᲚᲔ</span></span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
         </ul>
-        <p class="level-cta label"><span class="l en">Start with Redprint</span><span class="l ka">დავიწყოთ Redprint-ით</span> <span class="arrow" aria-hidden="true">→</span></p>
-      </a>
+      </div>
 
-      <a class="level rv" data-level="blackprint" href="start.html?tier=blackprint" style="--rv-delay:200ms">
-        <p class="tic">#3</p>
-        <h3 class="level-name">Blackprint</h3>
-        <p class="level-for">
-          <span class="l en">For a business building the brand and the site as one thing.</span>
-          <span class="l ka">ბიზნესისთვის, რომელიც ბრენდსა და საიტს ერთად აწყობს.</span>
-        </p>
-        <ul>
-          <li><span class="l en">Visual identity: logo, palette, type, brandbook</span><span class="l ka">ვიზუალური იდენტობა: ლოგო, პალიტრა, შრიფტი, ბრენდბუქი</span></li>
-          <li><span class="l en">Art direction for photography</span><span class="l ka">ფოტოგრაფიის არტ-დირექცია</span></li>
-          <li><span class="l en">Full narrative and copy in both languages</span><span class="l ka">სრული ნარატივი და ტექსტი ორივე ენაზე</span></li>
-          <li><span class="l en">Interactions and motion drawn for the project</span><span class="l ka">ინტერაქციები და ანიმაცია, პროექტისთვის შექმნილი</span></li>
-          <li><span class="l en">Sold with a care plan by default</span><span class="l ka">ნაგულისხმევად მოვლის გეგმით</span></li>
+      <div class="svc-group rv" style="--rv-delay:200ms">
+        <div class="svc-group-head">
+          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-consult"/></svg>
+          <h3 class="label"><span class="l en">Design and care</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ ᲓᲐ ᲛᲮᲐᲠᲓᲐᲭᲔᲠᲐ</span></h3>
+        </div>
+        <ul class="svc-list">
+          <li><a href="services.html#consulting"><span class="n">07</span><span class="t"><span class="l en">Design consulting</span><span class="l ka">დიზაინ-კონსულტაცია</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
+          <li><a href="services.html#retainer"><span class="n">08</span><span class="t"><span class="l en">Retainer</span><span class="l ka">რითეინერი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
+          <li><a href="services.html#care"><span class="n">+</span><span class="t"><span class="l en">Care plan</span><span class="l ka">მხარდაჭერის გეგმა</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a></li>
         </ul>
-        <p class="level-cta label"><span class="l en">Start with Blackprint</span><span class="l ka">დავიწყოთ Blackprint-ით</span> <span class="arrow" aria-hidden="true">→</span></p>
-      </a>
+      </div>
     </div>
 
-    <p class="lede care-note rv">
-      <span class="l en">Every site ships with a care plan: hosting, backups, updates, small content changes and a monthly check, so it keeps doing its job after launch. Scope and cost follow a short discovery call.</span>
-      <span class="l ka">ყველა საიტს მოვლის გეგმა მოჰყვება: ჰოსტინგი, სარეზერვო ასლები, განახლებები, მცირე ცვლილებები და ყოველთვიური შემოწმება, რომ გაშვების შემდეგაც აკეთოს თავისი საქმე. მოცულობა და ღირებულება მოკლე გასაუბრების შემდეგ დგინდება.</span>
-    </p>
+    <div class="svc-more rv">
+      <a class="btn btn-solid" href="services.html"><span class="l en">All services</span><span class="l ka">ᲧᲕᲔᲚᲐ ᲡᲔᲠᲕᲘᲡᲘ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a>
+      <p>
+        <span class="l en">A brandbook and a website can be made together, as one package. The price follows a short brief.</span>
+        <span class="l ka">ბრენდბუქი და ვებსაიტი შეიძლება ერთად, ერთი პაკეტით შეიქმნას. ფასი მოკლე ბრიფის შემდეგ დგინდება.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ HOW WE WORK ============ the four values from the brandbook -->
+  <section class="section" id="values">
+    <p class="labelbar" aria-hidden="true"><span class="lb-n">03</span><span lang="en">How we work</span><span lang="ka">ᲠᲝᲒᲝᲠ ᲕᲛᲣᲨᲐᲝᲑᲗ</span></p>
+    <div class="sec-head">
+      <h2 class="title rv"><span class="l en">Four things we hold&nbsp;to.</span><span class="l ka">ოთხი რამ, რასაც ვიცავთ.</span></h2>
+    </div>
+    <ol class="values">
+      <li class="rv">
+        <span class="n" aria-hidden="true">01</span>
+        <h3><span class="l en">Unique over generic</span><span class="l ka">უნიკალური, და არა შაბლონური</span></h3>
+        <p><span class="l en">No templates, no trends for their own sake. Every brand starts from its own story.</span><span class="l ka">არც შაბლონი, არც ტრენდი ტრენდისთვის. ყველა ბრენდი საკუთარი ისტორიით იწყება.</span></p>
+      </li>
+      <li class="rv" style="--rv-delay:100ms">
+        <span class="n" aria-hidden="true">02</span>
+        <h3><span class="l en">Simple over complicated</span><span class="l ka">მარტივი, და არა რთული</span></h3>
+        <p><span class="l en">We take things away until only what matters is left.</span><span class="l ka">ვაკლებთ, სანამ მხოლოდ მთავარი არ დარჩება.</span></p>
+      </li>
+      <li class="rv" style="--rv-delay:200ms">
+        <span class="n" aria-hidden="true">03</span>
+        <h3><span class="l en">Hand-made where it counts</span><span class="l ka">ხელით, სადაც ეს მნიშვნელოვანია</span></h3>
+        <p><span class="l en">A brush stroke, a custom detail: the human touch is the point.</span><span class="l ka">ფუნჯის მონასმი, საგანგებოდ შექმნილი დეტალი: მთავარი ადამიანის ხელია.</span></p>
+      </li>
+      <li class="rv" style="--rv-delay:300ms">
+        <span class="n" aria-hidden="true">04</span>
+        <h3><span class="l en">Straight talk</span><span class="l ka">პირდაპირი საუბარი</span></h3>
+        <p><span class="l en">Clear advice, clear prices, clear deadlines.</span><span class="l ka">მკაფიო რჩევა, მკაფიო ფასი, მკაფიო ვადები.</span></p>
+      </li>
+    </ol>
   </section>
 
   <!-- ============ STUDIO ============ -->
   <section class="section" id="studio">
-    <div class="section-head rv">
-      <h2><span class="l en">Studio</span><span class="l ka">ᲡᲢᲣᲓᲘᲐ</span></h2>
-      <span class="section-num label">03</span>
-    </div>
-
+    <p class="labelbar" aria-hidden="true"><span class="lb-n">04</span><span lang="en">Studio</span><span lang="ka">ᲡᲢᲣᲓᲘᲐ</span></p>
     <div class="studio-grid">
       <figure class="studio-art rv">
         <svg class="studio-heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -362,89 +343,79 @@
       </figure>
 
       <div class="studio-body rv" style="--rv-delay:120ms">
-        <p class="display">
+        <h2 class="title">
           <span class="l en">One hand draws, designs and builds it.</span>
-          <span class="l ka">ᲔᲠᲗᲘ ᲮᲔᲚᲘ ᲮᲐᲢᲐᲕᲡ, ᲐᲙᲔᲗᲔᲑᲡ ᲓᲐ ᲬᲔᲠᲡ.</span>
+          <span class="l ka">ერთი ხელი ხატავს, ქმნის და აწყობს.</span>
+        </h2>
+        <p>
+          <span class="l en">BAGARI is the studio of Erekle Tabagari: designer, developer and illustrator, in Tbilisi. The drawings on this site are his. The same hand that draws in ink designs the brand and writes the code, so the detail survives the handoff that usually breaks it.</span>
+          <span class="l ka">ბაგარი სტუდიო ერეკლე თაბაგარის სტუდიაა: დიზაინერი, დეველოპერი და ილუსტრატორი, თბილისი. ამ საიტის ნახატები მისია. ის ხელი, რომელიც ტუშით ხატავს, ბრენდსაც ქმნის და კოდსაც წერს, ამიტომ დეტალი იმ გადაცემას უძლებს, რომელიც ჩვეულებრივ ყველაფერს აფუჭებს.</span>
         </p>
         <p>
-          <span class="l en">BAGARI is the studio of Erekle Tabagari, designer, developer and illustrator, Tbilisi. The drawings on this page are his. The same hand that draws in ink designs and writes the sites, which is why the detail survives the handoff that usually breaks it.</span>
-          <span class="l ka">BAGARI, ბაგარი სტუდიო, ერეკლე თაბაგარის სტუდიაა. დიზაინერი, დეველოპერი და ილუსტრატორი, თბილისი. ამ გვერდის ნახატები მისია. ის ხელი, რომელიც ტუშით ხატავს, საიტებსაც აწყობს და წერს, ამიტომაც დეტალი იმ გადაცემას უძლებს, რომელიც ჩვეულებრივ ყველაფერს აფუჭებს.</span>
+          <span class="l en">Georgian and English are treated as equals: typography, script and layouts that hold when the Georgian runs long. Templates get this visibly wrong, and most businesses here have learned to live with it. They should not have to.</span>
+          <span class="l ka">ქართული და ინგლისური თანასწორია: ტიპოგრაფია, დამწერლობა და განლაგება, რომელიც უძლებს, როცა ქართული ტექსტი გრძელია. შაბლონები ამას თვალსაჩინოდ აფუჭებენ და აქაურ ბიზნესებს შეგუება მოუწიათ. არ უნდა სჭირდებოდეთ.</span>
         </p>
-        <p><a class="btn btn-ghost" href="drawings.html"><span class="l en">See the drawings</span><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘᲡ ᲜᲐᲮᲕᲐ</span></a></p>
-        <p>
-          <span class="l en">Georgian and English are treated as equals: typography, script and layouts that hold when the Georgian runs long. Templates get this visibly wrong, and most clients here have learned to live with it. They should not have to.</span>
-          <span class="l ka">ქართული და ინგლისური თანასწორია: ტიპოგრაფია, დამწერლობა და განლაგება, რომელიც უძლებს, როცა ქართული ტექსტი გრძელია. შაბლონები ამას თვალსაჩინოდ აფუჭებენ და აქაურ კლიენტებს შეგუება მოუწიათ. არ უნდა სჭირდებოდეთ.</span>
-        </p>
+        <p><a class="btn btn-ghost" href="drawings.html"><span class="l en">See the drawings</span><span class="l ka">ᲜᲐᲮᲐᲢᲔᲑᲘᲡ ᲜᲐᲮᲕᲐ</span></a></p>
       </div>
     </div>
   </section>
 
-  <!-- ============ CONTACT ============ -->
-  <section class="section contact" id="contact">
-    <div class="section-head rv">
-      <h2><span class="l en">Contact</span><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></h2>
-      <span class="section-num label">04</span>
-    </div>
-
+  <!-- ============ CONTACT ============ green, the rosette turning at the edge -->
+  <section class="section ground-green contact" id="contact">
+    <div class="rosette" data-scrub aria-hidden="true"></div>
+    <p class="labelbar" aria-hidden="true"><span class="lb-n">05</span><span lang="en">Contact</span><span lang="ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></p>
     <h2 class="display rv">
-      <span class="l en">Have a site that’s holding the business back? Let’s look at it.</span>
-      <span class="l ka">ᲗᲣ ᲗᲥᲕᲔᲜᲘ ᲡᲐᲘᲢᲘ ᲑᲘᲖᲜᲔᲡᲡ ᲣᲙᲕᲔ ᲕᲔᲦᲐᲠ ᲛᲘᲰᲧᲕᲔᲑᲐ, ᲕᲜᲐᲮᲝᲗ ᲠᲐᲢᲝᲛ.</span>
+      <span class="l en">Tell us about your <span class="brush">project.</span></span>
+      <span class="l ka">მოგვწერეთ და ერთად <span class="brush">დავიწყოთ.</span></span>
     </h2>
-
-    <div class="contact-actions rv" style="--rv-delay:120ms">
-      <a class="btn btn-solid" href="mailto:hello@bagari.studio?subject=Project%20enquiry%20for%20BAGARI">
-        <span class="l en">Write to us</span><span class="l ka">ᲛᲝᲒᲕᲬᲔᲠᲔᲗ</span>
-      </a>
-      <!-- SLOT: the Instagram button goes back here once the URL exists. A
-           link pointing nowhere is worse on a live site than no button. -->
+    <p class="lede rv" style="--rv-delay:100ms">
+      <span class="l en">A few lines are enough: what you do, what you need, and by when. We answer every message ourselves.</span>
+      <span class="l ka">რამდენიმე ხაზიც საკმარისია: რას აკეთებთ, რა გჭირდებათ და როდისთვის. ყველა წერილს თავად ვპასუხობთ.</span>
+    </p>
+    <div class="contact-actions rv" style="--rv-delay:180ms">
+      <a class="btn btn-solid" href="start.html"><span class="l en">Start a project</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲘᲡ ᲓᲐᲬᲧᲔᲑᲐ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="mailto:hello@bagari.studio?subject=Project%20enquiry%20for%20BAGARI"><span class="l en">Write to us</span><span class="l ka">ᲛᲝᲒᲕᲬᲔᲠᲔᲗ</span></a>
     </div>
-
-    <div class="contact-art" aria-hidden="true"><div class="ink"></div></div>
+    <div class="contact-lines rv">
+      <p><span class="label"><span class="l en">Email</span><span class="l ka">ᲔᲚᲤᲝᲡᲢᲐ</span></span><a href="mailto:hello@bagari.studio">hello@bagari.studio</a></p>
+      <p><span class="label"><span class="l en">Instagram</span><span class="l ka">ᲘᲜᲡᲢᲐᲒᲠᲐᲛᲘ</span></span><a href="https://instagram.com/13bagarii" target="_blank" rel="noopener">@13bagarii</a></p>
+      <p><span class="label"><span class="l en">Studio</span><span class="l ka">ᲡᲢᲣᲓᲘᲐ</span></span><span class="l en">Tbilisi, Georgia</span><span class="l ka">თბილისი, საქართველო</span></p>
+    </div>
   </section>
 
 </main>
 
-<footer class="site-footer">
-  <span class="footer-mark" aria-hidden="true">BAGARI</span>
-
+<footer class="site-footer ground-slate">
   <div class="footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="#top">BAGARI</a>
+      <a class="brand" href="#top">BAGARI STUDIO</a>
       <p>
-        <span class="l en">Bilingual websites that turn attention into direct bookings. Designed, written and built as one system, in Tbilisi.</span>
-        <span class="l ka">ორენოვანი საიტები, რომლებიც ყურადღებას პირდაპირ ჯავშნებად აქცევს. დიზაინი, ტექსტი და კოდი ერთი სისტემაა. თბილისი.</span>
+        <span class="l en">Brands, websites and design, from the first idea to working code. Tbilisi, in Georgian and English.</span>
+        <span class="l ka">ბრენდი, ვებსაიტი და დიზაინი, პირველი იდეიდან მომუშავე კოდამდე. თბილისი, ქართულად და ინგლისურად.</span>
       </p>
-      <a href="mailto:hello@bagari.studio">hello@bagari.studio</a>
     </div>
-
-    <nav class="footer-col">
-      <h3 class="label"><span class="l en">Work</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲔᲑᲘ</span></h3>
-      <a href="work/biomi.html">Biomi Holding</a>
-      <a href="https://erekle13tabagari-web.github.io/varazi-restaurant-website/index.html" target="_blank" rel="noopener">Varazi</a>
-      <a href="work/font-finder.html"><span class="l en">Font Finder</span><span class="l ka">შრიფტების მაძიებელი</span></a>
-    </nav>
-
-    <nav class="footer-col">
+    <nav class="footer-col" aria-label="Studio">
       <h3 class="label"><span class="l en">Studio</span><span class="l ka">ᲡᲢᲣᲓᲘᲐ</span></h3>
-      <a href="#capabilities"><span class="l en">Capabilities</span><span class="l ka">სერვისები</span></a>
-      <a href="tools/font-finder.html"><span class="l en">Font Finder</span><span class="l ka">შრიფტების მაძიებელი</span></a>
-      <a href="privacy.html"><span class="l en">Privacy</span><span class="l ka">კონფიდენციალურობა</span></a>
+      <a href="#work"><span class="l en">Work</span><span class="l ka">ნამუშევრები</span></a>
+      <a href="services.html"><span class="l en">Services</span><span class="l ka">სერვისები</span></a>
       <a href="#studio"><span class="l en">About</span><span class="l ka">ჩვენ შესახებ</span></a>
-      <a href="drawings.html"><span class="l en">Drawings</span><span class="l ka">ნამუშევრები</span></a>
-      <a href="#contact"><span class="l en">Contact</span><span class="l ka">კონტაქტი</span></a>
+      <a href="drawings.html"><span class="l en">Drawings</span><span class="l ka">ნახატები</span></a>
     </nav>
-
-    <nav class="footer-col">
-      <h3 class="label"><span class="l en">Elsewhere</span><span class="l ka">ᲡᲮᲕᲐᲒᲐᲜ</span></h3>
-      <!-- SLOT: Instagram link, once the URL exists. -->
-      <a href="mailto:hello@bagari.studio"><span class="l en">Email</span><span class="l ka">ელფოსტა</span></a>
+    <nav class="footer-col" aria-label="Contact">
+      <h3 class="label"><span class="l en">Contact</span><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></h3>
+      <a href="start.html"><span class="l en">Start a project</span><span class="l ka">პროექტის დაწყება</span></a>
+      <a href="mailto:hello@bagari.studio">hello@bagari.studio</a>
+      <a href="https://instagram.com/13bagarii" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <nav class="footer-col" aria-label="Legal">
+      <h3 class="label"><span class="l en">Legal</span><span class="l ka">ᲬᲔᲡᲔᲑᲘ</span></h3>
+      <a href="privacy.html"><span class="l en">Privacy</span><span class="l ka">კონფიდენციალურობა</span></a>
     </nav>
   </div>
-
   <div class="footer-base">
-    <span>© 2026 BAGARI<span class="l ka"> · ბაგარი სტუდიო</span></span>
-    <span>
-      <span class="l en">MADE WITH <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+    <span>© 2026 BAGARI STUDIO<span class="l ka"> · ბაგარი სტუდიო</span></span>
+    <span class="label">
+      <span class="l en">Made with <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
       <span class="l ka">ᲨᲔᲥᲛᲜᲘᲚᲘ <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> ᲘᲗ</span>
     </span>
   </div>
@@ -454,7 +425,7 @@
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V2.5M3 7.5L8 2.5l5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>
 </a>
 
-<script src="js/main.js?v=202610281356"></script>
-<script src="js/look.js?v=202610281356" defer></script>
+<script src="js/main.js?v=202611172300"></script>
+<script src="js/look.js?v=202611172300" defer></script>
 </body>
 </html>

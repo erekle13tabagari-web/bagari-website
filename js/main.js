@@ -1,4 +1,4 @@
-/* BAGARI — language, surface, menu, and the motion layer.
+/* BAGARI: language, surface, menu, header ground, page change, and the motion layer.
  *
  * The motion layer writes two things and decides nothing else:
  *   --p    on each [data-scrub] element: 0→1 as it crosses the viewport
@@ -350,35 +350,46 @@
     track.addEventListener("dragstart", function (e) { e.preventDefault(); });
   });
 
-  /* ---------- scrollbar: shown only while the pointer is on it ----------
-   * Chromium reports mouse movement over the page scrollbar to the document,
-   * with clientX past the content width; that is the only hover signal the
-   * strip gives. A held button keeps it shown while the thumb is dragged. */
-  var sbHide = 0;
-  var sbSheet = document.createElement("style");
-  sbSheet.media = "not all";
-  sbSheet.textContent =
-    "::-webkit-scrollbar-track{background:var(--ink)}" +
-    "::-webkit-scrollbar-thumb{background:var(--redprint);border:2px solid var(--ink)}";
-  document.head.appendChild(sbSheet);
-  function showBar(on) {
-    root.classList.toggle("sb-show", on);
-    sbSheet.media = on ? "all" : "not all";
-  }
-  document.addEventListener("mousemove", function (e) {
-    var onBar = e.clientX >= root.clientWidth - 1 && root.scrollHeight > root.clientHeight;
-    if (onBar || (e.buttons && root.classList.contains("sb-show"))) {
-      clearTimeout(sbHide);
-      if (!root.classList.contains("sb-show")) showBar(true);
-    } else if (root.classList.contains("sb-show")) {
-      clearTimeout(sbHide);
-      sbHide = setTimeout(function () { showBar(false); }, 350);
+  /* ---------- the header takes the ground under it ----------
+   * Green over the green bands, slate over the slate ones, the page's own
+   * ground elsewhere. Read on scroll: a handful of rects, no layout writes. */
+  var header = document.querySelector(".site-header");
+  var bands = Array.prototype.slice.call(document.querySelectorAll(".ground-green, .ground-slate"));
+  function paintHeader() {
+    if (!header) return;
+    var y = header.offsetHeight / 2, g = "page";
+    for (var i = 0; i < bands.length; i++) {
+      var r = bands[i].getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) { g = bands[i].classList.contains("ground-green") ? "green" : "slate"; break; }
     }
-  }, { passive: true });
-  document.addEventListener("mouseleave", function () {
-    clearTimeout(sbHide);
-    sbHide = setTimeout(function () { showBar(false); }, 350);
-  });
+    if (root.getAttribute("data-header") !== g) root.setAttribute("data-header", g);
+  }
+
+  /* ---------- the page change (brandbook, Transitions) ----------
+   * Leaving for another page of this site, green wipes up over this one; the
+   * next page opens under it and the green leaves upward (the head script of
+   * each page sets .wipe-in before first paint). Hash links, new tabs, files,
+   * mail and other sites are left alone, and so is reduced motion. */
+  if (!reduced.matches) {
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      var url;
+      try { url = new URL(a.getAttribute("href"), location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      if (!/(\.html|\/)$/.test(url.pathname)) return;
+      e.preventDefault();
+      try { sessionStorage.setItem("bagari-wipe", "1"); } catch (err) {}
+      root.classList.add("wipe-out");
+      setTimeout(function () { location.href = url.href; }, 520);
+    });
+  }
+  window.addEventListener("pageshow", function () { root.classList.remove("wipe-out"); });
+  if (root.classList.contains("wipe-in")) {
+    setTimeout(function () { root.classList.remove("wipe-in"); }, 760);
+  }
 
   /* ---------- show the back-to-top past the first screen ---------- */
   /* at the end of the page the button would sit on the footer's last line,
@@ -396,8 +407,9 @@
     root.classList.toggle("scrolled", y > 24);
     root.classList.toggle("show-top", y > window.innerHeight);
     liftToTop();
+    paintHeader();
   }
-  window.addEventListener("resize", liftToTop);
+  window.addEventListener("resize", function () { liftToTop(); paintHeader(); });
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
@@ -420,7 +432,7 @@
       });
     }
     var boxes = Array.prototype.filter.call(
-      document.querySelectorAll("[data-carousel], .ink, .site-preview, .plate-shot"),
+      document.querySelectorAll("[data-carousel], .ink, .site-preview, .plate-shot, .plate-site"),
       function (el) { return el.hasAttribute("data-carousel") || !el.closest("[data-carousel]"); }
     );
     if (!("IntersectionObserver" in window)) {

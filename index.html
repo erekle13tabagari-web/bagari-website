@@ -35,6 +35,11 @@
     var d = document.documentElement;
     d.classList.add("js");
     try {
+      /* the mark paints itself once per visit (brandbook: never looped) */
+      if (sessionStorage.getItem("bagari-drawn")) d.classList.add("drawn");
+      else sessionStorage.setItem("bagari-drawn", "1");
+    } catch (e) {}
+    try {
       var t = localStorage.getItem("bagari-theme");
       if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
       var l = localStorage.getItem("bagari-lang");
@@ -109,36 +114,47 @@
 
 <main id="top">
 
-  <!-- ============ HERO ============ -->
-  <section class="hero">
+  <!-- ============ HERO ============
+       Off-white, the three words on the left, the drawn eye on the right. The
+       header mark paints itself on once per visit (brandbook, Logo animation). -->
+  <section class="hero hero-v2">
     <div class="hero-inner">
       <p class="hero-eyebrow label rv">
-        <span class="l en">Design &amp; development studio, Tbilisi</span>
-        <span class="l ka">ᲓᲘᲖᲐᲘᲜᲘᲡᲐ ᲓᲐ ᲓᲔᲕᲔᲚᲝᲞᲛᲔᲜᲢᲘᲡ ᲡᲢᲣᲓᲘᲐ, ᲗᲑᲘᲚᲘᲡᲘ</span>
+        <span class="l en">Bagari Studio · Tbilisi</span>
+        <span class="l ka">ᲑᲐᲒᲐᲠᲘ ᲡᲢᲣᲓᲘᲝ · ᲗᲑᲘᲚᲘᲡᲘ</span>
       </p>
-      <h1>
-        <span class="wipe" style="--rv-delay:0ms"><span><span class="l en">Built for</span><span class="l ka">ᲠᲝᲪᲐ ᲫᲕᲔᲚᲘ</span></span></span>
-        <span class="wipe" style="--rv-delay:80ms"><span><span class="l en">the business</span><span class="l ka">ᲡᲐᲘᲢᲘ ᲣᲙᲕᲔ</span></span></span>
-        <span class="wipe" style="--rv-delay:160ms"><span><span class="l en">you became.</span><span class="l ka">ᲞᲐᲢᲐᲠᲐᲐ.</span></span></span>
+      <h1 class="hero-title">
+        <span class="wipe" style="--rv-delay:0ms"><span><span class="l en">Brands.</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ.</span></span></span>
+        <span class="wipe" style="--rv-delay:80ms"><span><span class="l en">Websites.</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ.</span></span></span>
+        <span class="wipe" style="--rv-delay:160ms"><span><span class="l en">Design.</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ.</span></span></span>
       </h1>
+      <p class="hero-lede rv" style="--rv-delay:240ms">
+        <span class="l en">Identity, websites and design for businesses in Georgia, with Georgian and English as equals. Drawn, written and built by one studio.</span>
+        <span class="l ka">იდენტობა, ვებსაიტები და დიზაინი საქართველოს ბიზნესებისთვის, ქართული და ინგლისური თანასწორად. ერთი სტუდია ხატავს, წერს და აწყობს.</span>
+      </p>
+      <p class="hero-actions rv" style="--rv-delay:320ms">
+        <a class="btn btn-solid" href="#work"><span class="l en">See the work</span><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span><svg class="btn-arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+        <a class="btn btn-ghost" href="#capabilities"><span class="l en">What we do</span><span class="l ka">ᲠᲐᲡ ᲕᲐᲙᲔᲗᲔᲑᲗ</span><svg class="btn-arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+      </p>
     </div>
 
-
-    <!-- the signature: the scroll draws the ink -->
+    <!-- the signature: the drawn eye follows the pointer and blinks (brandbook, Motion system: kept) -->
     <div class="hero-art" aria-hidden="true" data-art-rest="brand/art/look-rest.svg" data-art-eye-open="brand/art/look-eye-open.svg" data-art-eye-closed="brand/art/look-eye-closed.svg" data-art-iris="brand/art/look-iris.svg">
       <div class="ink"></div>
     </div>
   </section>
 
-  <!-- ============ MARQUEE ============ -->
+  <!-- ============ MARQUEE ============ (the mark is the separator) -->
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
-      <span class="marquee-item"><span class="l en">Bookings</span><span class="l ka">ᲯᲐᲕᲨᲜᲔᲑᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Tenders</span><span class="l ka">ᲢᲔᲜᲓᲔᲠᲔᲑᲘ</span></span>
+      <span class="marquee-item"><span class="l en">Brands</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></span>
+      <span class="marquee-item"><span class="l en">Websites</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ</span></span>
+      <span class="marquee-item"><span class="l en">Design</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ</span></span>
       <span class="marquee-item"><span class="l en">Two languages</span><span class="l ka">ᲝᲠᲘ ᲔᲜᲐ</span></span>
       <span class="marquee-item"><span class="l en">One system</span><span class="l ka">ᲔᲠᲗᲘ ᲡᲘᲡᲢᲔᲛᲐ</span></span>
-      <span class="marquee-item"><span class="l en">Bookings</span><span class="l ka">ᲯᲐᲕᲨᲜᲔᲑᲘ</span></span>
-      <span class="marquee-item"><span class="l en">Tenders</span><span class="l ka">ᲢᲔᲜᲓᲔᲠᲔᲑᲘ</span></span>
+      <span class="marquee-item"><span class="l en">Brands</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></span>
+      <span class="marquee-item"><span class="l en">Websites</span><span class="l ka">ᲕᲔᲑᲡᲐᲘᲢᲘ</span></span>
+      <span class="marquee-item"><span class="l en">Design</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ</span></span>
       <span class="marquee-item"><span class="l en">Two languages</span><span class="l ka">ᲝᲠᲘ ᲔᲜᲐ</span></span>
       <span class="marquee-item"><span class="l en">One system</span><span class="l ka">ᲔᲠᲗᲘ ᲡᲘᲡᲢᲔᲛᲐ</span></span>
     </div>

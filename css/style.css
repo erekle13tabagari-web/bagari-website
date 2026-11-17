@@ -1720,3 +1720,150 @@ html[data-lang="ka"] .plate-shot .l.ka { display: block; }
 }
 
 .dr-view-desc[hidden] { display: none; }
+
+/* =====================================================================
+   REBRAND 2026: the brandbook's own pieces
+   ===================================================================== */
+
+/* ---------- the notch (brandbook, Digital): every button and every active
+   field carries one V cut from the bottom edge, 16 px wide, 9 px deep,
+   18 px in from the left. Taken from the V-cuts inside the mark. ---------- */
+:root { --nx: 18px; --nw: 16px; --nd: 9px; }
+.btn,
+.btn-cta {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%,
+    calc(var(--nx) + var(--nw)) 100%, calc(var(--nx) + var(--nw) / 2) calc(100% - var(--nd)),
+    var(--nx) 100%, 0 100%);
+}
+.btn-cta { --nx: 12px; --nw: 12px; --nd: 6px; }   /* the small header button: the notch scaled with it */
+.btn { gap: 0.75rem; padding: 0 1.5rem 0 1.375rem; min-height: 3.25rem; }
+.btn-arrow { flex: none; transition: transform var(--fast) var(--ease); }
+.btn:hover .btn-arrow { transform: translateX(3px); }
+
+/* primary: green, off-white type (off-white on slate) */
+.btn-solid { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-fg); }
+/* secondary: a 1 px outline that follows the notch. The outline is the button's
+   own ground showing round an inner plate cut with the same V, 1 px further in. */
+.btn-ghost {
+  background: var(--text);
+  border: 0;
+  color: var(--text);
+}
+.btn-ghost::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--surface);
+  clip-path: polygon(0 0, 100% 0, 100% 100%,
+    calc(var(--nx) + var(--nw) + 0.4px) 100%, calc(var(--nx) - 1px + var(--nw) / 2) calc(100% - var(--nd) - 0.4px),
+    calc(var(--nx) - 2.4px) 100%, 0 100%);
+  transition: background var(--fast) var(--ease);
+}
+.btn-ghost:hover { background: var(--text); color: var(--surface); }
+.btn-ghost:hover::before { background: var(--text); }
+.contact .btn-ghost,
+.relief .btn-ghost { background: var(--band-fg); color: var(--band-fg); }
+.contact .btn-ghost::before,
+.relief .btn-ghost::before { background: var(--band-bg); }
+.contact .btn-ghost:hover,
+.relief .btn-ghost:hover { color: var(--band-bg); }
+.contact .btn-ghost:hover::before,
+.relief .btn-ghost:hover::before { background: var(--band-fg); }
+
+/* ---------- hero: the brandbook cover as a page ---------- */
+.hero-v2 {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+  padding: 0 var(--gutter);
+  isolation: isolate;
+}
+.hero-v2 .hero-inner {
+  grid-area: 1 / 1;
+  justify-content: flex-end;
+  max-width: 48rem;
+  padding-top: 18vh;
+  padding-bottom: clamp(var(--s-6), 11vh, var(--s-8));
+}
+.hero-v2 .hero-eyebrow { color: var(--kicker); margin-bottom: clamp(var(--s-3), 3vh, var(--s-5)); }
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 9vw, 9.25rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: var(--mark);
+}
+.hero-title .l.ka { letter-spacing: 0; line-height: 1.04; font-size: 0.8em; }
+.hero-lede {
+  max-width: 33rem;
+  margin-top: clamp(var(--s-4), 4vh, var(--s-5));
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.3125rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: clamp(var(--s-4), 4vh, var(--s-5)); }
+
+/* the header mark paints itself on, once per visit (brandbook, Logo animation):
+   the mark intersected with a soft slanted edge travelling left to right,
+   while the whole mark settles from 112% and a slight turn */
+.js:not(.drawn) .site-header .brand {
+  animation: mark-settle 2.6s var(--ease) both;
+  -webkit-mask-image: url("../brand/logo/bagari-mark.svg"), linear-gradient(105deg, #000 44%, transparent 56%);
+  mask-image: url("../brand/logo/bagari-mark.svg"), linear-gradient(105deg, #000 44%, transparent 56%);
+  -webkit-mask-size: contain, 280% 100%;
+  mask-size: contain, 280% 100%;
+  -webkit-mask-position: center, 100% 0;
+  mask-position: center, 100% 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.js:not(.drawn) .site-header .brand { animation: mark-settle 2.6s var(--ease) both, mark-paint 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.15s both; }
+@keyframes mark-settle { from { transform: scale(1.12) rotate(-5deg); } }
+@keyframes mark-paint {
+  from { -webkit-mask-position: center, 100% 0; mask-position: center, 100% 0; }
+  to   { -webkit-mask-position: center, 0 0;    mask-position: center, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .site-header .brand {
+    animation: none !important;
+    -webkit-mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+    mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+  }
+}
+
+@media (max-width: 720px) {
+  /* phone: the eye on top, the words under it, no overlap */
+  .hero-v2 { grid-template-rows: auto auto; min-height: auto; }
+  .hero-v2 .hero-art {
+    grid-area: 1 / 1;
+    align-self: start;
+    width: 80%;
+    height: 40svh;
+    margin-top: 4.75rem;
+    margin-bottom: 0;
+    opacity: 0.7;
+  }
+  .hero-v2 .hero-inner { grid-area: 2 / 1; padding-top: var(--s-4); padding-bottom: var(--s-5); }
+  .hero-title { font-size: clamp(2.5rem, 12vw, 3.75rem); }
+  .hero-lede { margin-top: var(--s-3); font-size: 1rem; }
+  .hero-actions { margin-top: var(--s-4); gap: var(--s-2); }
+  .hero-actions .btn { flex: 1 1 auto; padding-inline: 1.125rem; }
+}
+
+/* ---------- marquee: the mark is the separator ---------- */
+.marquee-item::after {
+  width: 0.62em;
+  height: 0.67em;
+  border-radius: 0;
+  background: var(--kicker);
+  -webkit-mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+  mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+}

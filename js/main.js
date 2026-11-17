@@ -10,6 +10,13 @@
 (function () {
   "use strict";
 
+  /* The header mark paints itself on once (brandbook, Logo animation). When the
+     settle ends, the page drops the sweep from the mask altogether, so no edge
+     of the soft brush gradient is left hairlining the mark. */
+  document.addEventListener("animationend", function (e) {
+    if (e.animationName === "mark-settle") document.documentElement.classList.add("drawn");
+  });
+
   var root = document.documentElement;
   var reduced = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")

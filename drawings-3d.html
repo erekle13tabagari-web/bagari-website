@@ -88,13 +88,16 @@
 
   <div class="g3d" id="g3d" hidden>
    <div class="g3d-stage">
-    <canvas tabindex="0" aria-label="A 3D gallery of the drawings. W A S D to walk, Shift to run, drag to look around, click a drawing to walk to it."></canvas>
+    <canvas tabindex="0" aria-label="A 3D gallery of the drawings. Click in and the mouse looks around; W A S D to walk, Shift to run; click a drawing to walk to it; Esc frees the mouse."></canvas>
     <div class="g3d-top">
       <span class="g3d-room label"></span>
       <span class="g3d-count"></span>
     </div>
-    <p class="g3d-help"><span class="l en">W A S D to walk &middot; hold Shift to run &middot; drag to look around &middot; click a drawing to walk to it, again to see it up close</span><span class="l ka">W A S D სასიარულოდ &middot; Shift სირბილისთვის &middot; გადაათრიეთ, რომ მიმოიხედოთ &middot; დააწკაპეთ ნახატზე, რომ მიხვიდეთ, ხელახლა, რომ ახლოდან ნახოთ</span></p>
+    <p class="g3d-help"><span class="l en">Click in, then the mouse is your head &middot; W A S D to walk, Shift to run &middot; click a drawing to walk to it, again to see it up close &middot; Esc frees the mouse</span><span class="l ka">დააწკაპეთ და მაუსი თქვენი თავია &middot; W A S D სასიარულოდ, Shift სირბილისთვის &middot; დააწკაპეთ ნახატზე, რომ მიხვიდეთ, ხელახლა, რომ ახლოდან ნახოთ &middot; Esc ათავისუფლებს მაუსს</span></p>
     <div class="g3d-stick" aria-hidden="true"><span></span></div>
+    <div class="g3d-cross" aria-hidden="true"></div>
+    <p class="g3d-enter" aria-hidden="true"><span class="l en">Click to look around with the mouse</span><span class="l ka">დააწკაპეთ, რომ მაუსით მიმოიხედოთ</span></p>
+    <p class="g3d-esc" aria-hidden="true"><span class="l en">Esc frees the mouse</span><span class="l ka">Esc ათავისუფლებს მაუსს</span></p>
     <p class="g3d-load"></p>
     <div class="g3d-bar">
       <div class="g3d-rooms"></div>
@@ -102,6 +105,7 @@
         <button type="button" class="g3d-prev" aria-label="Previous drawing">&larr;</button>
         <button type="button" class="g3d-close"><span class="l en">Up close</span><span class="l ka">ახლოდან</span></button>
         <button type="button" class="g3d-next" aria-label="Next drawing">&rarr;</button>
+        <button type="button" class="g3d-fs" aria-pressed="false" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>
       </div>
     </div>
    </div>
@@ -115,9 +119,23 @@
     .g3d-stick span { width: 52px; height: 52px; border-radius: 50%; background: rgba(241,238,231,0.28); border: 1px solid rgba(241,238,231,0.6); transition: transform var(--fast) var(--ease); }
     .g3d-stick.on span { transition: none; background: rgba(241,238,231,0.42); }
     .g3d.is-touch .g3d-stick { display: grid; }
+    .g3d-stage:fullscreen { height: 100vh; height: 100dvh; }
+    .g3d-stage:-webkit-full-screen { height: 100vh; }
+    .g3d-cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #F1EEE7; box-shadow: 0 0 0 1px rgba(29,33,36,0.55); display: none; pointer-events: none; transition: all var(--fast) var(--ease); }
+    .g3d.is-locked .g3d-cross { display: block; }
+    .g3d-cross.on-art { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: transparent; border: 2px solid #F1EEE7; box-shadow: 0 0 0 1px rgba(29,33,36,0.55), inset 0 0 0 1px rgba(29,33,36,0.55); }
+    .g3d-cross.on-floor { width: 14px; height: 4px; margin: -2px 0 0 -7px; border-radius: 2px; }
+    .g3d-enter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; background: rgba(29,33,36,0.78); color: #F1EEE7; font-size: 0.875rem; font-weight: 700; pointer-events: none; transition: opacity var(--slow) var(--ease); }
+    .g3d.is-locked .g3d-enter, .g3d.is-touch .g3d-enter { opacity: 0; }
+    .g3d-esc { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); margin: 0; padding: 5px 10px; background: rgba(29,33,36,0.72); color: #F1EEE7; font-size: 0.75rem; pointer-events: none; display: none; }
+    .g3d.is-locked .g3d-esc { display: block; }
+    .g3d.is-locked .g3d-help { display: none; }
+    .g3d.is-locked canvas { cursor: none; }
+    .g3d-nav .g3d-fs { display: grid; place-items: center; }
+    .g3d-nav .g3d-fs[hidden] { display: none; }
     .g3d.is-touch .g3d-help { display: none; }
     .g3d[hidden] { display: none; }
-    .g3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline: none; }   /* a vertical swipe still scrolls the page */
+    .g3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; outline: none; }   /* a vertical swipe still scrolls the page */
     .g3d-top { position: absolute; top: 16px; left: 16px; display: grid; gap: 4px; pointer-events: none; }
     .g3d-room { color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 6px 10px; justify-self: start; }
     .g3d-count { font-size: 0.8125rem; color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 5px 10px; justify-self: start; }
@@ -638,7 +656,11 @@
     tour.forEach((i) => { const d = pieces[i].stand.distanceTo(state.pos); if (d < bd) { bd = d; best = i; } });
     return best;
   }
-  function openViewer(i) { if (pieces[i]) pieces[i].b.click(); }
+  function openViewer(i) {
+    if (!pieces[i]) return;
+    if (document.pointerLockElement) document.exitPointerLock();   /* the close-up needs the mouse */
+    pieces[i].b.click();
+  }
 
   /* the keyboard, while the gallery fills the middle of the screen */
   const keys = new Set();
@@ -658,51 +680,80 @@
   addEventListener("keyup", (e) => { run = e.shiftKey; keys.delete(e.key.toLowerCase()); });
   addEventListener("blur", () => { keys.clear(); run = false; });
 
-  /* the pointer: drag to look, click to walk */
+  /* the mouse is your head: click into the gallery and moving the mouse looks
+     around (pointer lock), the dot in the middle is what a click acts on, Esc
+     frees the mouse. A finger on a phone still drags to look. */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function pick(e) {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    if (locked || !e) ndc.set(0, 0);
+    else {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    }
     ray.setFromCamera(ndc, camera);
     return ray.intersectObjects(arts.concat(floor), false)[0] || null;
   }
-  let drag = null;
-  canvas.addEventListener("pointerdown", (e) => {
-    drag = { x: e.clientX, y: e.clientY, moved: 0, touch: e.pointerType !== "mouse" };
-    if (!drag.touch) canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointercancel", () => { drag = null; });   /* the page took a vertical swipe */
-  canvas.addEventListener("pointermove", (e) => {
-    if (drag) {
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-      if (drag.moved > 6) {
-        if (walk) { walk = null; }
-        state.yaw += dx * (drag.touch ? 0.006 : 0.0042);
-        if (!drag.touch) state.pitch = clampN(state.pitch + dy * 0.0042, -0.6, 0.6);
-        canvas.style.cursor = "grabbing";
-      }
-      return;
-    }
-    if (e.pointerType !== "mouse") return;
-    const h = pick(e);
-    canvas.style.cursor = !h ? "grab" : h.object === floor ? "crosshair" : (h.object.userData.index === focus && !walk ? "zoom-in" : "pointer");
-  });
-  canvas.addEventListener("pointerup", (e) => {
-    const d = drag; drag = null; canvas.style.cursor = "grab";
-    if (!d || d.moved > 6) return;
-    const h = pick(e);
+  function act(h) {
     if (!h) return;
     if (h.object === floor) {
       const to = new THREE.Vector3(h.point.x, EYE, h.point.z);
       const dx = to.x - state.pos.x, dz = to.z - state.pos.z;
-      walkTo(to, Math.hypot(dx, dz) > 0.3 ? Math.atan2(-dx, -dz) : state.yaw, -0.02);
+      walkTo(to, Math.hypot(dx, dz) > 0.3 ? Math.atan2(-dx, -dz) : state.yaw, locked ? state.pitch : -0.02);
       focus = -1; ui();
       return;
     }
     const i = h.object.userData.index;
     if (i === focus && !walk) openViewer(i); else goPiece(i);
+  }
+  const canLock = "requestPointerLock" in canvas && !matchMedia("(pointer: coarse)").matches;
+  let locked = false;
+  const cross = box.querySelector(".g3d-cross");
+  document.addEventListener("pointerlockchange", () => {
+    locked = document.pointerLockElement === canvas;
+    box.classList.toggle("is-locked", locked);
+    if (!locked) keys.clear();
   });
+  function lock() { if (canLock && !locked) { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } }
+  canvas.addEventListener("mousemove", (e) => {
+    if (!locked || walk) return;           /* an auto-walk turns the head itself */
+    state.yaw -= e.movementX * 0.0022;
+    state.pitch = clampN(state.pitch - e.movementY * 0.0022, -0.75, 0.75);
+  });
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") {
+      if (e.button !== 0) return;
+      if (!locked && canLock) { lock(); return; }   /* the first click only takes the mouse */
+      if (locked) { act(pick()); return; }
+    }
+    drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; });   /* the page took a vertical swipe */
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx);
+    if (drag.moved > 6) { walk = null; state.yaw += dx * 0.006; }
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    const d = drag; drag = null;
+    if (!d || d.moved > 6) return;
+    act(pick(e));
+  });
+
+  /* fullscreen: the gallery alone on the screen; on a computer it takes the mouse too */
+  const fsBtn = box.querySelector(".g3d-fs");
+  const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsReq = stage.requestFullscreen || stage.webkitRequestFullscreen;
+  if (!fsReq) fsBtn.hidden = true;
+  fsBtn.addEventListener("click", () => {
+    if (fsOn()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const p = fsReq.call(stage, { navigationUI: "hide" });
+    if (p && p.then) p.then(lock, () => {}); else lock();
+  });
+  const fsChange = () => { box.classList.toggle("is-full", !!fsOn()); fsBtn.setAttribute("aria-pressed", fsOn() ? "true" : "false"); };
+  document.addEventListener("fullscreenchange", fsChange);
+  document.addEventListener("webkitfullscreenchange", fsChange);
 
   /* the joystick: see-through, bottom left, on touch screens */
   const stick = box.querySelector(".g3d-stick"), knob = stick.querySelector("span");
@@ -714,7 +765,7 @@
     joy.x = x; joy.y = y;
     knob.style.transform = "translate(" + (x * rad * 0.62) + "px," + (y * rad * 0.62) + "px)";
   }
-  stick.addEventListener("pointerdown", (e) => { joy.id = e.pointerId; stick.setPointerCapture(e.pointerId); walk = null; joyMove(e); stick.classList.add("on"); });
+  stick.addEventListener("pointerdown", (e) => { joy.id = e.pointerId; try { stick.setPointerCapture(e.pointerId); } catch (err) {} walk = null; joyMove(e); stick.classList.add("on"); });
   stick.addEventListener("pointermove", (e) => { if (e.pointerId === joy.id) joyMove(e); });
   const joyEnd = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ""; stick.classList.remove("on"); };
   stick.addEventListener("pointerup", joyEnd);
@@ -765,7 +816,7 @@
   }
   new ResizeObserver(resize).observe(stage);
   resize();
-  let visible = true, running = false, lastT = performance.now();
+  let visible = true, running = false, lastT = performance.now(), frameN = 0;
   const f = new THREE.Vector3(), rt = new THREE.Vector3(), v = new THREE.Vector3();
   function loop(now) {
     running = true;
@@ -802,6 +853,11 @@
       const m = Math.min(1, v.length());
       collide(state.pos.addScaledVector(v.normalize(), speed * m * dt));
       if (focus >= 0) { focus = -1; }
+    }
+    if (locked && ++frameN % 5 === 0) {
+      const h = pick();
+      cross.classList.toggle("on-art", !!h && h.object !== floor);
+      cross.classList.toggle("on-floor", !!h && h.object === floor);
     }
     ui();
     camera.position.copy(state.pos);

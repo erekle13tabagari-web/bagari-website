@@ -134,6 +134,7 @@
     .g3d-toast.on { opacity: 1; transform: translate(-50%, 0); }
     .g3d.is-full .g3d-esc .l::after { content: ""; }
     .g3d-nav .g3d-fs[hidden] { display: none; }
+    .g3d.is-full canvas { touch-action: none; }   /* full screen: a finger looks in every direction */
     .g3d.is-fake-full .g3d-stage { position: fixed; inset: 0; z-index: 200; height: 100vh; height: 100dvh; }
     .g3d.is-fake-full .g3d-bar { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
     .g3d.is-fake-full .g3d-stick { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
@@ -758,9 +759,14 @@
   canvas.addEventListener("pointercancel", () => { drag = null; });   /* the page took a vertical swipe */
   canvas.addEventListener("pointermove", (e) => {
     if (!drag) return;
-    const dx = e.clientX - drag.x;
-    drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx);
-    if (drag.moved > 6) { walk = null; state.yaw += dx * 0.006; }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.moved > 6) {
+      walk = null;
+      state.yaw += dx * 0.006;
+      /* up and down too in full screen, where a vertical swipe no longer scrolls the page */
+      if (box.classList.contains("is-full")) state.pitch = clampN(state.pitch + dy * 0.006, -0.75, 0.75);
+    }
   });
   canvas.addEventListener("pointerup", (e) => {
     const d = drag; drag = null;

@@ -88,12 +88,13 @@
 
   <div class="g3d" id="g3d" hidden>
    <div class="g3d-stage">
-    <canvas tabindex="0" aria-label="A 3D gallery of the drawings. Scroll to walk, drag to look around, click a drawing to stand in front of it."></canvas>
+    <canvas tabindex="0" aria-label="A 3D gallery of the drawings. W A S D to walk, Shift to run, drag to look around, click a drawing to walk to it."></canvas>
     <div class="g3d-top">
       <span class="g3d-room label"></span>
       <span class="g3d-count"></span>
     </div>
-    <p class="g3d-help"><span class="l en">Scroll to walk &middot; drag to look around &middot; click a drawing to stand in front of it, again to see it up close &middot; &larr; &rarr; from drawing to drawing</span><span class="l ka">გადაახვიეთ, რომ გაიაროთ &middot; გადაათრიეთ, რომ მიმოიხედოთ &middot; დააწკაპეთ ნახატზე, რომ მიხვიდეთ, ხელახლა, რომ ახლოდან ნახოთ &middot; &larr; &rarr; ნახატიდან ნახატზე</span></p>
+    <p class="g3d-help"><span class="l en">W A S D to walk &middot; hold Shift to run &middot; drag to look around &middot; click a drawing to walk to it, again to see it up close</span><span class="l ka">W A S D სასიარულოდ &middot; Shift სირბილისთვის &middot; გადაათრიეთ, რომ მიმოიხედოთ &middot; დააწკაპეთ ნახატზე, რომ მიხვიდეთ, ხელახლა, რომ ახლოდან ნახოთ</span></p>
+    <div class="g3d-stick" aria-hidden="true"><span></span></div>
     <p class="g3d-load"></p>
     <div class="g3d-bar">
       <div class="g3d-rooms"></div>
@@ -108,9 +109,15 @@
   <style>
     .has-3d .dr-series { display: none; }
     .g3d { position: relative; margin: var(--s-5) 0 0; background: #1D2124; color: #F1EEE7; }
-    .g3d-stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); overflow: hidden; overflow: clip; }
+    .g3d-stage { position: relative; height: calc(100svh - var(--header-h)); overflow: hidden; }
+    .g3d-stick { position: absolute; left: 20px; bottom: 84px; width: 124px; height: 124px; border-radius: 50%; display: none; place-items: center;
+      background: rgba(241,238,231,0.08); border: 1px solid rgba(241,238,231,0.35); touch-action: none; -webkit-user-select: none; user-select: none; }
+    .g3d-stick span { width: 52px; height: 52px; border-radius: 50%; background: rgba(241,238,231,0.28); border: 1px solid rgba(241,238,231,0.6); transition: transform var(--fast) var(--ease); }
+    .g3d-stick.on span { transition: none; background: rgba(241,238,231,0.42); }
+    .g3d.is-touch .g3d-stick { display: grid; }
+    .g3d.is-touch .g3d-help { display: none; }
     .g3d[hidden] { display: none; }
-    .g3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline: none; }   /* a vertical swipe is the walk */
+    .g3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline: none; }   /* a vertical swipe still scrolls the page */
     .g3d-top { position: absolute; top: 16px; left: 16px; display: grid; gap: 4px; pointer-events: none; }
     .g3d-room { color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 6px 10px; justify-self: start; }
     .g3d-count { font-size: 0.8125rem; color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 5px 10px; justify-self: start; }
@@ -371,7 +378,7 @@
   const lintelMat = new THREE.MeshBasicMaterial({ color: SLATE });
   const frameMat = new THREE.MeshBasicMaterial({ color: 0x16191b });
   const matMat = new THREE.MeshBasicMaterial({ color: 0xF7F5F0 });
-  const pieces = [], arts = [], rooms = [];
+  const pieces = [], arts = [], rooms = [], tour = [], blocks = [];   /* tour: the order they hang in; blocks: free-standing walls */
   let loaded = 0;
   const loadEl = box.querySelector(".g3d-load");
   function tick() {
@@ -445,10 +452,44 @@
     const stand = g.position.clone().addScaledVector(n, d); stand.y = EYE;
     const yaw = wall === "L" ? Math.PI / 2 : wall === "R" ? -Math.PI / 2 : 0;
     pieces[index] = { b, index, stand, yaw, pitch: Math.atan2(y - EYE, d), room: opts.room, name: b.getAttribute("data-name") };
+    tour.push(index);
     /* a soft pool on the floor below */
     const pool = plane(w * 2.2 + 0.6, 1.4, new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.position.copy(g.position).addScaledVector(n, 0.55); pool.position.y = 0.003;
     scene.add(pool);
+  }
+
+
+  /* a drawing as a whole free-standing wall, facing you as you come in */
+  function mural(b, z, opts) {
+    const index = buttons.indexOf(b);
+    const ar = (+b.getAttribute("data-w")) / (+b.getAttribute("data-h")) || 1;
+    const H = 3.3, W = H * ar, D = 0.3;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), lintelMat);
+    body.position.set(0, H / 2, z - D / 2); scene.add(body);
+    blocks.push({ x0: -W / 2, x1: W / 2, z0: z - D, z1: z });
+    const back = plane(W - 0.02, H - 0.02, wallMat(0xE4E0D6)); back.rotation.y = Math.PI; back.position.set(0, H / 2, z - D - 0.002); scene.add(back);
+    const art = plane(W, H, new THREE.MeshBasicMaterial({ color: 0xF7F5F0 }));
+    art.position.set(0, H / 2, z + 0.002); art.userData.index = index; scene.add(art); arts.push(art);
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {      /* the large file: paper, then the ink in slate */
+      const ink = document.createElement("canvas"); ink.width = img.naturalWidth; ink.height = img.naturalHeight;
+      const gi = ink.getContext("2d"); gi.drawImage(img, 0, 0); gi.globalCompositeOperation = "source-in"; gi.fillStyle = "#1D2124"; gi.fillRect(0, 0, ink.width, ink.height);
+      const t = canvasTex(ink.width, ink.height, (g, w, h) => { g.fillStyle = "#F7F5F0"; g.fillRect(0, 0, w, h); g.drawImage(ink, w * 0.04, h * 0.04, w * 0.92, h * 0.92); });
+      t.anisotropy = 8;
+      art.material.map = t; art.material.color.set(0xffffff); art.material.needsUpdate = true;
+      tick();
+    };
+    img.onerror = tick;
+    img.src = b.getAttribute("data-full");
+    const lb = plane(0.42, 0.164, new THREE.MeshBasicMaterial({ map: label(b.getAttribute("data-name"), opts.sub, false) }));
+    lb.position.set(W / 2 - 0.26, 0.42, z + 0.004); scene.add(lb);
+    const glowWall = plane(W * 1.6, H * 1.3, new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glowWall.position.set(0, H * 0.62, z + 0.006); scene.add(glowWall);
+    const d = 3.4;
+    pieces[index] = { b, index, stand: new THREE.Vector3(0, EYE, z + d), yaw: 0, pitch: Math.atan2(H / 2 - EYE, d), room: opts.room, name: b.getAttribute("data-name") };
+    tour.push(index);
   }
 
   function lintel(z, text) {      /* a doorway: two piers and a beam with the room's name */
@@ -482,6 +523,20 @@
       len = 4.6;
       const xs = [-2.25, -0.75, 0.75, 2.25];
       s.items.forEach((b, i) => hang(b, "E", xs[i] || 0, 1.62, 0.95, { room: si, zEnd: start - len, label: true, sub }));
+    } else if (s.id === "black-and-white") {
+      const isCat = (b) => /catbird/.test(b.getAttribute("data-full")), isBig = (b) => /think/.test(b.getAttribute("data-full"));
+      const cat = s.items.find(isCat), big = s.items.find(isBig);
+      const rest = s.items.filter((b) => b !== cat && b !== big);
+      const pitch = 1.85, o = { room: si, mat: true, label: true, sub };
+      let zc = start - 3.4;
+      if (cat) { mural(cat, zc, o); zc -= 2.4; }
+      const half = Math.ceil(rest.length / 2 / 2) * 2;     /* half the side pieces before The Big Think */
+      rest.slice(0, half).forEach((b, k) => hang(b, k % 2 ? "R" : "L", zc - Math.floor(k / 2) * pitch, 1.62, 1.0, o));
+      zc -= Math.ceil(half / 2) * pitch + 2.2;
+      if (big) { mural(big, zc, o); zc -= 2.4; }
+      rest.slice(half).forEach((b, k) => hang(b, k % 2 ? "R" : "L", zc - Math.floor(k / 2) * pitch, 1.62, 1.0, o));
+      zc -= Math.ceil((rest.length - half) / 2) * pitch;
+      len = start - zc + 0.6;
     } else {
       const bw = s.id === "black-and-white", pitch = bw ? 1.85 : 2.15, size = bw ? 1.0 : 1.08;
       s.items.forEach((b, k) => hang(b, k % 2 ? "R" : "L", start - 2.5 - Math.floor(k / 2) * pitch, 1.62, size, { room: si, mat: true, green, label: true, sub }));
@@ -508,127 +563,178 @@
     tr.rotation.x = Math.PI / 2; tr.position.set(s * (HALF - 1.1), HEIGHT - 0.01, zBack - total / 2); scene.add(tr);
   });
 
-  /* ---------- moving about: the page's own scroll is the walk ----------
-     Scrolling walks down the middle of the hall and nothing else; at the end
-     wall the page carries on to the footer. Dragging only looks around. A
-     drawing clicked is a step off the path to stand in front of it; the next
-     scroll walks you back onto the path. */
+  /* ---------- moving about ----------
+     W A S D (or the arrows) walk, Shift runs, dragging looks around; on a phone
+     a see-through joystick walks. The page's scroll is left alone. A drawing
+     clicked is walked to; clicked again, it opens up close. */
   const stage = box.querySelector(".g3d-stage");
-  const header = document.querySelector(".site-header");
-  const PX_PER_M = 150;
-  const pathStart = zBack - 0.6, pathEnd = zEnd + 2.9, pathLen = pathStart - pathEnd;
-  const state = { pos: new THREE.Vector3(0, EYE, pathStart), yaw: 0, pitch: -0.02 };
-  const lookOff = { yaw: 0, pitch: 0 };      /* what dragging adds to the view */
-  let focus = -1, last = -1, blend = null, quietUntil = 0, top0 = 0, span = 1;
-  const ease = (t) => 1 - Math.pow(1 - t, 4);
-  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const headerH = () => (header ? header.offsetHeight : 0);
-
-  function layout() {
-    span = Math.max(1, Math.round(pathLen * PX_PER_M));
-    box.style.height = (stage.offsetHeight + span) + "px";
-    top0 = box.getBoundingClientRect().top + window.pageYOffset - headerH();
+  const state = { pos: new THREE.Vector3(0, EYE, zBack - 0.8), yaw: 0, pitch: -0.02 };
+  const R = 0.32;                       /* how close you can come to a wall */
+  const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+  function collide(p) {
+    p.x = clampN(p.x, -HALF + 0.5, HALF - 0.5);
+    p.z = clampN(p.z, zEnd + 0.55, zBack - 0.45);
+    blocks.forEach((b) => {
+      const x0 = b.x0 - R, x1 = b.x1 + R, z0 = b.z0 - R, z1 = b.z1 + R;
+      if (p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1) {
+        const dx = Math.min(p.x - x0, x1 - p.x), dz = Math.min(p.z - z0, z1 - p.z);
+        if (dx < dz) p.x = p.x - x0 < x1 - p.x ? x0 : x1; else p.z = p.z - z0 < z1 - p.z ? z0 : z1;
+      }
+    });
+    p.y = EYE; return p;
   }
-  const progress = () => Math.min(1, Math.max(0, (window.pageYOffset - top0) / span));
-  const pathZ = () => pathStart - progress() * pathLen;
-  const scrollFor = (z) => top0 + Math.min(1, Math.max(0, (pathStart - z) / pathLen)) * span;
-
-  function pose() {     /* where the camera should be right now */
-    if (focus >= 0) {
-      const p = pieces[focus];
-      return { pos: p.stand, yaw: p.yaw + lookOff.yaw, pitch: p.pitch + lookOff.pitch };
+  /* a straight line that would cross a free-standing wall goes round it */
+  function crosses(a, c, b, pad) {
+    const x0 = b.x0 - pad, x1 = b.x1 + pad, z0 = b.z0 - pad, z1 = b.z1 + pad;
+    let t0 = 0, t1 = 1;
+    const dx = c.x - a.x, dz = c.z - a.z;
+    for (const [p, d, lo, hi] of [[a.x, dx, x0, x1], [a.z, dz, z0, z1]]) {
+      if (Math.abs(d) < 1e-9) { if (p <= lo || p >= hi) return false; continue; }
+      let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u];
+      t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 >= t1) return false;
     }
-    return { pos: new THREE.Vector3(0, EYE, pathZ()), yaw: lookOff.yaw, pitch: -0.02 + lookOff.pitch };
+    return true;
   }
-  function glide(ms) {
-    blend = { pos: state.pos.clone(), yaw: state.yaw, pitch: state.pitch, t0: performance.now(), ms: reduce ? 0 : ms };
+  function route(from, to) {
+    const pts = [from.clone()];
+    let a = from.clone();
+    for (let n = 0; n < 4; n++) {
+      const b = blocks.filter((k) => crosses(a, to, k, R + 0.05))
+        .sort((k, j) => Math.abs((k.z0 + k.z1) / 2 - a.z) - Math.abs((j.z0 + j.z1) / 2 - a.z))[0];
+      if (!b) break;
+      const side = (a.x + to.x) >= 0 ? 1 : -1;
+      const sx = side > 0 ? Math.min(HALF - 0.5, b.x1 + R + 0.25) : Math.max(-HALF + 0.5, b.x0 - R - 0.25);
+      const dir = to.z < a.z ? -1 : 1;           /* walking down the hall is -z */
+      const near = dir < 0 ? b.z1 + R + 0.5 : b.z0 - R - 0.5, far = dir < 0 ? b.z0 - R - 0.5 : b.z1 + R + 0.5;
+      pts.push(new THREE.Vector3(sx, EYE, near), new THREE.Vector3(sx, EYE, far));
+      a = pts[pts.length - 1].clone();
+    }
+    pts.push(to.clone());
+    return pts;
+  }
+  let walk = null, focus = -1, last = -1;
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function walkTo(to, yaw, pitch) {
+    const pts = route(state.pos, collide(to.clone()));
+    const lens = [0];
+    for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const total = lens[lens.length - 1];
+    walk = { pts, lens, total, y0: state.yaw, y1: state.yaw + wrap(yaw - state.yaw), x0: state.pitch, x1: pitch,
+      t0: performance.now(), ms: reduce ? 0 : Math.min(3200, 600 + total * 260) };
   }
   function goPiece(i) {
-    i = (i + pieces.length) % pieces.length;
     const p = pieces[i];
-    const far = state.pos.distanceTo(p.stand);
-    lookOff.yaw = 0; lookOff.pitch = 0;
-    glide(Math.min(2000, 650 + far * 120));
-    focus = i; last = i;
-    quietUntil = performance.now() + 200;
-    window.scrollTo({ top: scrollFor(p.stand.z), behavior: "instant" });
-    ui();
+    if (!p) return;
+    walkTo(p.stand, p.yaw, p.pitch);
+    focus = i; last = i; ui();
   }
-  function leave() {
-    if (focus < 0) return;
-    focus = -1; lookOff.yaw = 0; lookOff.pitch = 0;
-    glide(700); ui();
-  }
-  function openViewer(i) { if (pieces[i]) pieces[i].b.click(); }
+  const step = (d) => {
+    const at = tour.indexOf(focus >= 0 ? focus : nearest());
+    goPiece(tour[(at + d + tour.length) % tour.length]);
+  };
   function nearest() {
-    const z = pathZ();
-    let best = 0, bd = 1e9;
-    pieces.forEach((p, i) => { const d = Math.abs(p.stand.z - z); if (d < bd) { bd = d; best = i; } });
+    let best = tour[0], bd = 1e9;
+    tour.forEach((i) => { const d = pieces[i].stand.distanceTo(state.pos); if (d < bd) { bd = d; best = i; } });
     return best;
   }
-  window.addEventListener("scroll", () => { if (performance.now() > quietUntil) leave(); }, { passive: true });
+  function openViewer(i) { if (pieces[i]) pieces[i].b.click(); }
 
+  /* the keyboard, while the gallery fills the middle of the screen */
+  const keys = new Set();
+  let run = false;
   const inView = () => { const r = stage.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; };
   const viewer = document.getElementById("drView");
+  const MOVE = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
   addEventListener("keydown", (e) => {
-    if ((viewer && viewer.open) || /input|textarea|select/i.test(e.target.tagName) || !inView()) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); goPiece(focus >= 0 ? focus + 1 : nearest()); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); goPiece(focus >= 0 ? focus - 1 : nearest()); }
-    if (e.key === "Enter" && focus >= 0 && (e.target === document.body || e.target === canvas)) { e.preventDefault(); openViewer(focus); }
-    if (e.key === "Escape" && focus >= 0) leave();
+    run = e.shiftKey;
+    if ((viewer && viewer.open) || /input|textarea|select/i.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || !inView()) return;
+    const k = e.key.toLowerCase();
+    if (MOVE.includes(k)) { keys.add(k); walk = null; e.preventDefault(); }
+    if ((k === "enter" || k === "e") && focus >= 0 && !walk) { e.preventDefault(); openViewer(focus); }
+    if (k === "." ) step(1);
+    if (k === ",") step(-1);
   });
+  addEventListener("keyup", (e) => { run = e.shiftKey; keys.delete(e.key.toLowerCase()); });
+  addEventListener("blur", () => { keys.clear(); run = false; });
 
+  /* the pointer: drag to look, click to walk */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function pick(e) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    return ray.intersectObjects(arts, false)[0] || null;
+    return ray.intersectObjects(arts.concat(floor), false)[0] || null;
   }
   let drag = null;
   canvas.addEventListener("pointerdown", (e) => {
     drag = { x: e.clientX, y: e.clientY, moved: 0, touch: e.pointerType !== "mouse" };
     if (!drag.touch) canvas.setPointerCapture(e.pointerId);
   });
-  canvas.addEventListener("pointercancel", () => { drag = null; });   /* the page took the swipe: a walk */
+  canvas.addEventListener("pointercancel", () => { drag = null; });   /* the page took a vertical swipe */
   canvas.addEventListener("pointermove", (e) => {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
       if (drag.moved > 6) {
-        blend = null;
-        lookOff.yaw += dx * 0.0042;
-        if (!drag.touch) lookOff.pitch = Math.max(-0.55, Math.min(0.55, lookOff.pitch + dy * 0.0042));
+        if (walk) { walk = null; }
+        state.yaw += dx * (drag.touch ? 0.006 : 0.0042);
+        if (!drag.touch) state.pitch = clampN(state.pitch + dy * 0.0042, -0.6, 0.6);
         canvas.style.cursor = "grabbing";
       }
       return;
     }
     if (e.pointerType !== "mouse") return;
     const h = pick(e);
-    canvas.style.cursor = !h ? "grab" : (h.object.userData.index === focus && !blend ? "zoom-in" : "pointer");
+    canvas.style.cursor = !h ? "grab" : h.object === floor ? "crosshair" : (h.object.userData.index === focus && !walk ? "zoom-in" : "pointer");
   });
   canvas.addEventListener("pointerup", (e) => {
     const d = drag; drag = null; canvas.style.cursor = "grab";
     if (!d || d.moved > 6) return;
     const h = pick(e);
-    if (!h) { leave(); return; }
+    if (!h) return;
+    if (h.object === floor) {
+      const to = new THREE.Vector3(h.point.x, EYE, h.point.z);
+      const dx = to.x - state.pos.x, dz = to.z - state.pos.z;
+      walkTo(to, Math.hypot(dx, dz) > 0.3 ? Math.atan2(-dx, -dz) : state.yaw, -0.02);
+      focus = -1; ui();
+      return;
+    }
     const i = h.object.userData.index;
-    if (i === focus && !blend) openViewer(i); else goPiece(i);
+    if (i === focus && !walk) openViewer(i); else goPiece(i);
   });
+
+  /* the joystick: see-through, bottom left, on touch screens */
+  const stick = box.querySelector(".g3d-stick"), knob = stick.querySelector("span");
+  const joy = { x: 0, y: 0, id: null };
+  function joyMove(e) {
+    const r = stick.getBoundingClientRect(), rad = r.width / 2;
+    let x = (e.clientX - (r.left + rad)) / rad, y = (e.clientY - (r.top + rad)) / rad;
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    joy.x = x; joy.y = y;
+    knob.style.transform = "translate(" + (x * rad * 0.62) + "px," + (y * rad * 0.62) + "px)";
+  }
+  stick.addEventListener("pointerdown", (e) => { joy.id = e.pointerId; stick.setPointerCapture(e.pointerId); walk = null; joyMove(e); stick.classList.add("on"); });
+  stick.addEventListener("pointermove", (e) => { if (e.pointerId === joy.id) joyMove(e); });
+  const joyEnd = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ""; stick.classList.remove("on"); };
+  stick.addEventListener("pointerup", joyEnd);
+  stick.addEventListener("pointercancel", joyEnd);
+  if (matchMedia("(pointer: coarse)").matches) box.classList.add("is-touch");
+  addEventListener("touchstart", () => box.classList.add("is-touch"), { once: true, passive: true });
 
   /* ---------- the controls on screen ---------- */
   const roomEl = box.querySelector(".g3d-room"), countEl = box.querySelector(".g3d-count");
   const roomBtns = rooms.map((r, i) => {
     const b = document.createElement("button"); b.type = "button";
     b.innerHTML = r.title + ' <span class="num">' + series[i].items.length + "</span>";
-    b.addEventListener("click", () => { leave(); window.scrollTo({ top: scrollFor(i === 0 ? pathStart : r.start - 0.9), behavior: reduce ? "instant" : "smooth" }); });
+    b.addEventListener("click", () => goPiece(r.first));
     box.querySelector(".g3d-rooms").appendChild(b); return b;
   });
-  box.querySelector(".g3d-prev").addEventListener("click", () => goPiece(focus >= 0 ? focus - 1 : nearest()));
-  box.querySelector(".g3d-next").addEventListener("click", () => goPiece(focus >= 0 ? focus + 1 : nearest()));
+  box.querySelector(".g3d-prev").addEventListener("click", () => step(-1));
+  box.querySelector(".g3d-next").addEventListener("click", () => step(1));
   const closeBtn = box.querySelector(".g3d-close");
   closeBtn.addEventListener("click", () => openViewer(focus));
-  let lastRoom = -1;
+  let lastRoom = -1, lastFocus = -2;
   function ui() {
     let ri = rooms.findIndex((r) => state.pos.z <= r.start && state.pos.z > r.end);
     if (ri < 0) ri = state.pos.z > rooms[0].start ? 0 : rooms.length - 1;
@@ -637,10 +743,13 @@
       roomEl.textContent = T("Room ", "ᲓᲐᲠᲑᲐᲖᲘ ") + (ri + 1) + " · " + rooms[ri].title;
       roomBtns.forEach((b, i) => b.setAttribute("aria-current", i === ri ? "true" : "false"));
     }
-    countEl.textContent = focus >= 0 ? (focus + 1) + " / " + pieces.length + " · " + pieces[focus].name : "";
-    closeBtn.disabled = focus < 0;
+    if (focus !== lastFocus) {
+      lastFocus = focus;
+      countEl.textContent = focus >= 0 ? (tour.indexOf(focus) + 1) + " / " + tour.length + " · " + pieces[focus].name : "";
+      closeBtn.disabled = focus < 0;
+    }
   }
-  /* closing the close-up: stay at that piece (the viewer may have moved on) */
+  /* closing the close-up: walk to the piece it ended on */
   if (viewer) viewer.addEventListener("close", () => {
     const n = parseInt(document.getElementById("drCount").textContent, 10) - 1;
     if (n >= 0 && pieces[n] && n !== focus) goPiece(n);
@@ -653,23 +762,46 @@
     camera.aspect = w / h;
     camera.fov = w < 700 ? 74 : 60;
     camera.updateProjectionMatrix();
-    layout();
   }
   new ResizeObserver(resize).observe(stage);
-  addEventListener("load", layout);
   resize();
-  let visible = true, running = false;
+  let visible = true, running = false, lastT = performance.now();
+  const f = new THREE.Vector3(), rt = new THREE.Vector3(), v = new THREE.Vector3();
   function loop(now) {
     running = true;
-    const to = pose();
-    if (blend) {
-      const t = blend.ms ? Math.min(1, (now - blend.t0) / blend.ms) : 1, k = ease(t);
-      state.pos.lerpVectors(blend.pos, to.pos, k);
-      state.yaw = blend.yaw + wrap(to.yaw - blend.yaw) * k;
-      state.pitch = blend.pitch + (to.pitch - blend.pitch) * k;
-      if (t >= 1) blend = null;
-    } else {
-      state.pos.copy(to.pos); state.yaw = to.yaw; state.pitch = to.pitch;
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (walk) {
+      const t = walk.ms ? Math.min(1, (now - walk.t0) / walk.ms) : 1, k = ease(t);
+      const at = k * walk.total;
+      let i = 1; while (i < walk.lens.length - 1 && walk.lens[i] < at) i++;
+      const seg = walk.lens[i] - walk.lens[i - 1] || 1;
+      state.pos.lerpVectors(walk.pts[i - 1], walk.pts[i], Math.min(1, (at - walk.lens[i - 1]) / seg));
+      state.yaw = walk.y0 + (walk.y1 - walk.y0) * k;
+      state.pitch = walk.x0 + (walk.x1 - walk.x0) * k;
+      if (t >= 1) walk = null;
+    }
+    f.set(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+    rt.set(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+    v.set(0, 0, 0);
+    let speed = 2.3;
+    if (keys.size) {
+      if (keys.has("w") || keys.has("arrowup")) v.add(f);
+      if (keys.has("s") || keys.has("arrowdown")) v.sub(f);
+      if (keys.has("d")) v.add(rt);
+      if (keys.has("a")) v.sub(rt);
+      if (keys.has("arrowleft")) state.yaw += 1.8 * dt;
+      if (keys.has("arrowright")) state.yaw -= 1.8 * dt;
+      if (run) speed *= 2.3;
+    }
+    if (joy.id !== null) {
+      v.addScaledVector(f, -joy.y);
+      state.yaw -= joy.x * 1.7 * dt;
+      if (Math.hypot(joy.x, joy.y) > 0.92) speed *= 1.9;
+    }
+    if (v.lengthSq() > 1e-4) {
+      const m = Math.min(1, v.length());
+      collide(state.pos.addScaledVector(v.normalize(), speed * m * dt));
+      if (focus >= 0) { focus = -1; }
     }
     ui();
     camera.position.copy(state.pos);
@@ -679,9 +811,9 @@
   }
   new IntersectionObserver((en) => {
     visible = en[0].isIntersecting;
-    if (visible && !running) requestAnimationFrame(loop);
+    if (visible && !running) { lastT = performance.now(); requestAnimationFrame(loop); }
   }).observe(stage);
-  window.__g3d = { goPiece, state, pieces, rooms, scrollFor, layout };   /* test hook */
+  window.__g3d = { goPiece, state, pieces, rooms, tour, blocks, keys };   /* test hook */
   ui();
   requestAnimationFrame(loop);
 </script>

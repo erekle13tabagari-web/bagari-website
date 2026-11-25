@@ -98,6 +98,7 @@
     <div class="g3d-cross" aria-hidden="true"></div>
     <p class="g3d-enter" aria-hidden="true"><span class="l en">Click to look around with the mouse</span><span class="l ka">დააწკაპეთ, რომ მაუსით მიმოიხედოთ</span></p>
     <p class="g3d-esc" aria-hidden="true"><span class="l en">Esc frees the mouse</span><span class="l ka">Esc ათავისუფლებს მაუსს</span></p>
+    <p class="g3d-toast" role="status"><span class="l en">Press Esc again to leave full screen</span><span class="l ka">ხელახლა დააჭირეთ Esc-ს სრული ეკრანიდან გასასვლელად</span></p>
     <p class="g3d-load"></p>
     <div class="g3d-bar">
       <div class="g3d-rooms"></div>
@@ -126,12 +127,15 @@
     .g3d-cross.on-art { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: transparent; border: 2px solid #F1EEE7; box-shadow: 0 0 0 1px rgba(29,33,36,0.55), inset 0 0 0 1px rgba(29,33,36,0.55); }
     .g3d-cross.on-floor { width: 14px; height: 4px; margin: -2px 0 0 -7px; border-radius: 2px; }
     .g3d-enter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; background: rgba(29,33,36,0.78); color: #F1EEE7; font-size: 0.875rem; font-weight: 700; pointer-events: none; transition: opacity var(--slow) var(--ease); }
-    .g3d.is-locked .g3d-enter, .g3d.is-touch .g3d-enter { opacity: 0; }
+    .g3d.is-locked .g3d-enter, .g3d.is-touch .g3d-enter, .g3d.no-lock .g3d-enter { opacity: 0; }
     .g3d-esc { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); margin: 0; padding: 5px 10px; background: rgba(29,33,36,0.72); color: #F1EEE7; font-size: 0.75rem; pointer-events: none; display: none; }
     .g3d.is-locked .g3d-esc { display: block; }
     .g3d.is-locked .g3d-help { display: none; }
     .g3d.is-locked canvas { cursor: none; }
     .g3d-nav .g3d-fs { display: grid; place-items: center; }
+    .g3d-toast { position: absolute; left: 50%; top: 52px; transform: translate(-50%, -6px); margin: 0; padding: 8px 14px; background: rgba(29,33,36,0.85); color: #F1EEE7; font-size: 0.8125rem; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease); }
+    .g3d-toast.on { opacity: 1; transform: translate(-50%, 0); }
+    .g3d.is-full .g3d-esc .l::after { content: ""; }
     .g3d-nav .g3d-fs[hidden] { display: none; }
     .g3d.is-touch .g3d-help { display: none; }
     .g3d[hidden] { display: none; }
@@ -641,9 +645,11 @@
     walk = { pts, lens, total, y0: state.yaw, y1: state.yaw + wrap(yaw - state.yaw), x0: state.pitch, x1: pitch,
       t0: performance.now(), ms: reduce ? 0 : Math.min(3200, 600 + total * 260) };
   }
+  let back = null;                      /* where you stood before zooming in */
   function goPiece(i) {
     const p = pieces[i];
     if (!p) return;
+    if (focus < 0 && !back) back = { pos: state.pos.clone(), yaw: state.yaw, pitch: state.pitch };
     walkTo(p.stand, p.yaw, p.pitch);
     focus = i; last = i; ui();
   }
@@ -655,6 +661,13 @@
     let best = tour[0], bd = 1e9;
     tour.forEach((i) => { const d = pieces[i].stand.distanceTo(state.pos); if (d < bd) { bd = d; best = i; } });
     return best;
+  }
+  function stepBack() {
+    if (focus < 0) return false;
+    focus = -1;
+    if (back) walkTo(back.pos, back.yaw, back.pitch);
+    back = null; ui();
+    return true;
   }
   function openViewer(i) {
     if (!pieces[i]) return;
@@ -691,10 +704,16 @@
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     }
     ray.setFromCamera(ndc, camera);
-    return ray.intersectObjects(arts.concat(floor), false)[0] || null;
+    /* the first solid thing in line: walls hide what is behind them; light pools are not solid */
+    const hits = ray.intersectObjects(scene.children, true);
+    for (const h of hits) if (!(h.object.material && h.object.material.blending === THREE.AdditiveBlending)) return h;
+    return null;
   }
+  const isArt = (h) => !!h && h.object.userData.index !== undefined;
   function act(h) {
-    if (!h) return;
+    /* zoomed in: anything but that drawing steps you back out */
+    if (focus >= 0 && !isArt(h)) { stepBack(); return; }
+    if (!h || (h.object !== floor && !isArt(h))) return;
     if (h.object === floor) {
       const to = new THREE.Vector3(h.point.x, EYE, h.point.z);
       const dx = to.x - state.pos.x, dz = to.z - state.pos.z;
@@ -723,7 +742,13 @@
   canvas.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse") {
       if (e.button !== 0) return;
-      if (!locked && canLock) { lock(); return; }   /* the first click only takes the mouse */
+      if (!locked && canLock) {           /* the first click only takes the mouse; if the browser refuses, it is a plain click */
+        const ev = { clientX: e.clientX, clientY: e.clientY };
+        const refused = () => { box.classList.add("no-lock"); act(pick(ev)); };
+        let p; try { p = canvas.requestPointerLock(); } catch (err) { refused(); return; }
+        if (p && p.catch) p.catch(refused);
+        return;
+      }
       if (locked) { act(pick()); return; }
     }
     drag = { x: e.clientX, y: e.clientY, moved: 0 };
@@ -751,7 +776,33 @@
     const p = fsReq.call(stage, { navigationUI: "hide" });
     if (p && p.then) p.then(lock, () => {}); else lock();
   });
-  const fsChange = () => { box.classList.toggle("is-full", !!fsOn()); fsBtn.setAttribute("aria-pressed", fsOn() ? "true" : "false"); };
+  /* in full screen Chrome and Edge let the page keep Esc (Keyboard Lock): a first
+     tap steps back from a drawing or frees the mouse, the second leaves full screen.
+     Elsewhere the browser keeps Esc to itself. */
+  let armed = false, toastT = 0;
+  const toast = box.querySelector(".g3d-toast");
+  function say(on) { toast.classList.toggle("on", on); clearTimeout(toastT); if (on) toastT = setTimeout(() => toast.classList.remove("on"), 2600); }
+  function onEsc(e) {
+    if (e.key !== "Escape" || !fsOn() || (viewer && viewer.open)) return;
+    e.preventDefault();
+    if (stepBack()) { armed = true; say(true); return; }
+    if (!armed) {
+      if (document.pointerLockElement) document.exitPointerLock();
+      armed = true; say(true); return;
+    }
+    armed = false; say(false);
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }
+  addEventListener("keydown", onEsc, true);
+  document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement) { armed = false; say(false); } });
+  const fsChange = () => {
+    const on = !!fsOn();
+    box.classList.toggle("is-full", on); fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    armed = false; say(false);
+    if (navigator.keyboard && navigator.keyboard.lock) {
+      if (on) navigator.keyboard.lock(["Escape"]).catch(() => {}); else navigator.keyboard.unlock();
+    }
+  };
   document.addEventListener("fullscreenchange", fsChange);
   document.addEventListener("webkitfullscreenchange", fsChange);
 
@@ -852,11 +903,11 @@
     if (v.lengthSq() > 1e-4) {
       const m = Math.min(1, v.length());
       collide(state.pos.addScaledVector(v.normalize(), speed * m * dt));
-      if (focus >= 0) { focus = -1; }
+      if (focus >= 0) { focus = -1; back = null; }
     }
     if (locked && ++frameN % 5 === 0) {
       const h = pick();
-      cross.classList.toggle("on-art", !!h && h.object !== floor);
+      cross.classList.toggle("on-art", isArt(h));
       cross.classList.toggle("on-floor", !!h && h.object === floor);
     }
     ui();

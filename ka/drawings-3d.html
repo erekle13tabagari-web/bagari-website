@@ -134,6 +134,11 @@
     .g3d-toast.on { opacity: 1; transform: translate(-50%, 0); }
     .g3d.is-full .g3d-esc .l::after { content: ""; }
     .g3d-nav .g3d-fs[hidden] { display: none; }
+    .g3d.is-fake-full .g3d-stage { position: fixed; inset: 0; z-index: 200; height: 100vh; height: 100dvh; }
+    .g3d.is-fake-full .g3d-bar { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .g3d.is-fake-full .g3d-stick { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .g3d.is-fake-full .g3d-top { top: calc(16px + env(safe-area-inset-top, 0px)); }
+    html.g3d-noscroll, html.g3d-noscroll body { overflow: hidden; }
     .g3d.is-touch .g3d-help { display: none; }
     .g3d[hidden] { display: none; }
     .g3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; outline: none; }   /* a vertical swipe still scrolls the page */
@@ -765,13 +770,25 @@
 
   /* fullscreen: the gallery alone on the screen; on a computer it takes the mouse too */
   const fsBtn = box.querySelector(".g3d-fs");
-  const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  /* real full screen where the browser allows it; where it does not (iPhones, or a
+     page inside another), the gallery fills the window instead */
+  const realFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fakeFs = () => box.classList.contains("is-fake-full");
+  const fsOn = () => realFs() || fakeFs();
   const fsReq = stage.requestFullscreen || stage.webkitRequestFullscreen;
-  if (!fsReq) fsBtn.hidden = true;
+  function fakeFull(on) {
+    box.classList.toggle("is-fake-full", on);
+    document.documentElement.classList.toggle("g3d-noscroll", on);
+    fsChange();
+  }
   fsBtn.addEventListener("click", () => {
-    if (fsOn()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
-    const p = fsReq.call(stage, { navigationUI: "hide" });
-    if (p && p.then) p.then(lock, () => {}); else lock();
+    if (fakeFs()) { fakeFull(false); return; }
+    if (realFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (!fsReq) { fakeFull(true); return; }
+    let p;
+    try { p = fsReq.call(stage, { navigationUI: "hide" }); } catch (err) { fakeFull(true); return; }
+    if (p && p.then) p.then(lock, () => fakeFull(true));
+    else setTimeout(() => { if (realFs()) lock(); else fakeFull(true); }, 300);
   });
   /* in full screen Chrome and Edge let the page keep Esc (Keyboard Lock): a first
      tap steps back from a drawing or frees the mouse, the second leaves full screen.
@@ -788,7 +805,8 @@
       armed = true; say(true); return;
     }
     armed = false; say(false);
-    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (fakeFs()) fakeFull(false);
+    else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   }
   addEventListener("keydown", onEsc, true);
   document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement) { armed = false; say(false); } });
@@ -797,7 +815,7 @@
     box.classList.toggle("is-full", on); fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
     armed = false; say(false);
     if (navigator.keyboard && navigator.keyboard.lock) {
-      if (on) navigator.keyboard.lock(["Escape"]).catch(() => {}); else navigator.keyboard.unlock();
+      if (realFs()) navigator.keyboard.lock(["Escape"]).catch(() => {}); else navigator.keyboard.unlock();
     }
   };
   document.addEventListener("fullscreenchange", fsChange);

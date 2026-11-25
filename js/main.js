@@ -357,10 +357,11 @@
   var bands = Array.prototype.slice.call(document.querySelectorAll(".ground-green, .ground-slate"));
   function paintHeader() {
     if (!header) return;
-    var y = header.offsetHeight / 2, g = "page";
+    var y = header.offsetHeight / 2, x = window.innerWidth / 2, g = "page";
     for (var i = 0; i < bands.length; i++) {
       var r = bands[i].getBoundingClientRect();
-      if (r.top <= y && r.bottom > y) { g = bands[i].classList.contains("ground-green") ? "green" : "slate"; break; }
+      /* across too: the drawings gallery hangs its rooms side by side */
+      if (r.top <= y && r.bottom > y && r.left <= x && r.right > x) { g = bands[i].classList.contains("ground-green") ? "green" : "slate"; break; }
     }
     if (root.getAttribute("data-header") !== g) root.setAttribute("data-header", g);
   }
@@ -410,6 +411,7 @@
     paintHeader();
   }
   window.addEventListener("resize", function () { liftToTop(); paintHeader(); });
+  window.addEventListener("bagari:paint-header", paintHeader);   /* the drawings gallery, when it enters a room */
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 

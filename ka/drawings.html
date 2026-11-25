@@ -245,6 +245,143 @@
     });
   })();
 </script>
+<script>
+  /* the exhibition walk: each series becomes a room, and scrolling down walks
+     sideways along the walls. Without JS or with reduced motion the grid stays. */
+  (function () {
+    var main = document.querySelector(".drawings-page");
+    var rooms = Array.prototype.slice.call(main.querySelectorAll(".dr-series"));
+    if (!rooms.length || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.innerHeight < 440) return;   /* a phone on its side: the grid reads better */
+
+    var grounds = { "black-and-white": "ground-paper", "colour": "ground-green" };
+    var gal = document.createElement("div"), stage = document.createElement("div"), track = document.createElement("div");
+    gal.className = "gal"; stage.className = "gal-stage"; track.className = "gal-track";
+    gal.id = "gallery";
+    rooms[0].parentNode.insertBefore(gal, rooms[0]);
+    gal.appendChild(stage); stage.appendChild(track);
+
+    var map = document.createElement("nav");
+    map.className = "gal-map";
+    map.setAttribute("aria-label", document.documentElement.getAttribute("data-lang") === "ka" ? "დარბაზები" : "Rooms");
+    var buttons = [];
+    rooms.forEach(function (room, i) {
+      room.classList.add("gal-room");
+      if (grounds[room.id]) room.classList.add(grounds[room.id]);
+      track.appendChild(room);
+      var head = room.querySelector(".dr-head");
+      var no = document.createElement("p");
+      no.className = "gal-room-no label";
+      no.innerHTML = '<span class="l ka">ᲓᲐᲠᲑᲐᲖᲘ ' + (i + 1) + '</span>';
+      head.insertBefore(no, head.firstChild);
+      if (i === 0) {
+        var hint = document.createElement("p");
+        hint.className = "gal-hint";
+        hint.innerHTML = '<span class="l ka">გადაახვიეთ და გაიარეთ</span>';
+        head.appendChild(hint);
+      }
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = room.querySelector(".case-h").innerHTML;
+      b.addEventListener("click", function () { go(roomX[i]); });
+      map.appendChild(b);
+      buttons.push(b);
+    });
+    stage.appendChild(map);
+
+    var items = Array.prototype.slice.call(track.querySelectorAll(".dr-item"));
+    items.forEach(function (it) {
+      var w = +it.getAttribute("data-w"), h = +it.getAttribute("data-h");
+      if (w && h) it.style.setProperty("--ar", (w / h).toFixed(4));
+    });
+
+    /* the walk: the gallery is as tall as its walls are long */
+    var maxX = 0, top0 = 0, W = 0, x = -1, room = -1, roomX = [], roomW = [], centres = [];
+    function measure() {
+      track.style.transform = "none";
+      W = stage.clientWidth;
+      maxX = Math.max(0, track.scrollWidth - W);
+      gal.style.height = (stage.clientHeight + maxX) + "px";
+      top0 = gal.getBoundingClientRect().top + window.pageYOffset;
+      roomX = rooms.map(function (r) { return r.offsetLeft; });
+      roomW = rooms.map(function (r) { return r.offsetWidth; });
+      var t0 = track.getBoundingClientRect().left;
+      centres = items.map(function (it) { var r = it.getBoundingClientRect(); return r.left - t0 + r.width / 2; });
+      x = -1;
+      frame();
+    }
+    function frame() {
+      var nx = Math.min(maxX, Math.max(0, window.pageYOffset - top0));
+      if (nx === x) return;
+      x = nx;
+      track.style.transform = "translate3d(" + (-x) + "px,0,0)";
+      var mid = x + W / 2, reach = W * 0.42;
+      items.forEach(function (it, i) {
+        var d = Math.abs(centres[i] - mid), lit = d > reach ? 0 : 1 - d / reach;
+        it.style.setProperty("--lit", lit.toFixed(2));
+      });
+      buttons.forEach(function (b, i) {
+        var span = Math.max(1, roomW[i] - (i === rooms.length - 1 ? W : 0));
+        var p = Math.min(1, Math.max(0, (x - roomX[i] + (i === rooms.length - 1 ? 0 : W / 2)) / span));
+        b.style.setProperty("--p", p.toFixed(3));
+        var here = mid >= roomX[i] && mid < roomX[i] + roomW[i];
+        if (here) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+        if (here && room !== i) { room = i; window.dispatchEvent(new Event("bagari:paint-header")); }
+      });
+    }
+    function go(px, instant) {
+      window.scrollTo({ top: top0 + Math.min(maxX, Math.max(0, px)), behavior: instant ? "auto" : "smooth" });
+    }
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; frame(); });
+    }, { passive: true });
+    window.addEventListener("resize", measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener("load", measure);
+    measure();
+
+    /* the arrow keys step from piece to piece while you are in the rooms */
+    var view = document.getElementById("drView");
+    function inside() { var y = window.pageYOffset; return y >= top0 - 2 && y <= top0 + maxX + 2; }
+    window.addEventListener("keydown", function (e) {
+      if (view && view.open) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (/input|textarea|select/i.test(e.target.tagName) || !inside()) return;
+      e.preventDefault();
+      var mid = x + W / 2, next = null;
+      if (e.key === "ArrowRight") { for (var i = 0; i < centres.length; i++) if (centres[i] > mid + 8) { next = centres[i]; break; } }
+      else { for (var j = centres.length - 1; j >= 0; j--) if (centres[j] < mid - 8) { next = centres[j]; break; } }
+      if (next !== null) go(next - W / 2);
+    });
+    /* a piece reached with Tab is walked to */
+    track.addEventListener("focusin", function (e) {
+      stage.scrollLeft = 0;
+      var it = e.target.closest(".dr-item");
+      if (!it) return;
+      var c = centres[items.indexOf(it)];
+      if (Math.abs(c - (x + W / 2)) > W * 0.3) go(c - W / 2, true);
+    });
+    /* closing the close-up leaves you standing at the piece you last looked at */
+    if (view) view.addEventListener("close", function () {
+      var n = parseInt(document.getElementById("drCount").textContent, 10) - 1;
+      if (!(n >= 0) || !items[n]) return;
+      go(centres[n] - W / 2, true);
+      items[n].focus({ preventScroll: true });
+    });
+    /* the series links at the top go to their room */
+    Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
+      var i = rooms.map(function (r) { return "#" + r.id; }).indexOf(a.getAttribute("href"));
+      if (i < 0) return;
+      a.addEventListener("click", function (e) { e.preventDefault(); go(roomX[i]); });
+    });
+    var start = rooms.map(function (r) { return "#" + r.id; }).indexOf(location.hash);
+    if (start > 0) window.addEventListener("load", function () { go(roomX[start], true); });
+  })();
+</script>
 <script src="/js/main.js?v=202611172300"></script>
 </body>
 </html>

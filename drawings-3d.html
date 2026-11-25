@@ -81,7 +81,6 @@
   <section class="section case-head">
     <p class="label rv"><a href="index.html#studio" class="case-back"><span class="l en">← Studio</span><span class="l ka">← ᲡᲢᲣᲓᲘᲐ</span></a></p>
     <h1 class="case-title rv"><span class="l en">Drawings</span><span class="l ka">ᲜᲐᲮᲐᲢᲔᲑᲘ</span></h1>
-    <p class="lede rv" style="max-width:46ch"><span class="l en">Drawings by Erekle Tabagari, the hand behind the studio's pictures. Four series, 56 pieces.</span><span class="l ka">ერეკლე თაბაგარის ნახატები: ეს ის ხელია, რომელიც სტუდიის სურათებს ხატავს. ოთხი სერია, 56 ნამუშევარი.</span></p>
     <nav class="dr-index label rv" aria-label="Series"><a href="#alphabet"><span class="l en">Alphabet</span><span class="l ka">ᲐᲜᲑᲐᲜᲘ</span> <span class="num">26</span></a> · <a href="#black-and-white"><span class="l en">Black and white</span><span class="l ka">ᲨᲐᲕ-ᲗᲔᲗᲠᲘ</span> <span class="num">18</span></a> · <a href="#colour"><span class="l en">Colour</span><span class="l ka">ᲤᲔᲠᲐᲓᲘ</span> <span class="num">8</span></a> · <a href="#seasons"><span class="l en">Seasons</span><span class="l ka">ᲡᲔᲖᲝᲜᲔᲑᲘ</span> <span class="num">4</span></a></nav>
       <p class="label rv" style="margin-top:var(--s-4)"><span class="l en">Test: the drawings in 3D. Compare with <a href="drawings.html">the scrolling walk</a>.</span><span class="l ka">ტესტი: ნახატები 3D-ში. შეადარეთ <a href="drawings.html">გადასახვევ გალერეას</a>.</span></p>
   </section>
@@ -831,6 +830,17 @@
     b.innerHTML = r.title + ' <span class="num">' + series[i].items.length + "</span>";
     b.addEventListener("click", () => goPiece(r.first));
     box.querySelector(".g3d-rooms").appendChild(b); return b;
+  });
+  /* the series links under the title: bring the gallery up and walk into that room */
+  document.querySelectorAll('.dr-index a[href^="#"]').forEach((a) => {
+    const i = rooms.findIndex((r) => "#" + r.id === a.getAttribute("href"));
+    if (i < 0) return;
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const top = stage.getBoundingClientRect().top + window.pageYOffset - (document.querySelector(".site-header") || { offsetHeight: 0 }).offsetHeight;
+      window.scrollTo({ top, behavior: reduce ? "instant" : "smooth" });
+      goPiece(rooms[i].first);
+    });
   });
   box.querySelector(".g3d-prev").addEventListener("click", () => step(-1));
   box.querySelector(".g3d-next").addEventListener("click", () => step(1));

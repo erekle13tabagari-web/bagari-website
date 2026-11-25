@@ -87,12 +87,13 @@
   </section>
 
   <div class="g3d" id="g3d" hidden>
-    <canvas tabindex="0" aria-label="A 3D gallery of the drawings. Drag to look around, click the floor to walk, click a drawing to go to it."></canvas>
+   <div class="g3d-stage">
+    <canvas tabindex="0" aria-label="A 3D gallery of the drawings. Scroll to walk, drag to look around, click a drawing to stand in front of it."></canvas>
     <div class="g3d-top">
       <span class="g3d-room label"></span>
       <span class="g3d-count"></span>
     </div>
-    <p class="g3d-help"><span class="l en">Drag to look &middot; click the floor to walk &middot; click a drawing to go to it, again to see it up close &middot; W A S D, arrows, wheel</span><span class="l ka">გადაათრიეთ, რომ მიმოიხედოთ &middot; დააწკაპეთ იატაკზე, რომ გაიაროთ &middot; დააწკაპეთ ნახატზე</span></p>
+    <p class="g3d-help"><span class="l en">Scroll to walk &middot; drag to look around &middot; click a drawing to stand in front of it, again to see it up close &middot; &larr; &rarr; from drawing to drawing</span><span class="l ka">გადაახვიეთ, რომ გაიაროთ &middot; გადაათრიეთ, რომ მიმოიხედოთ &middot; დააწკაპეთ ნახატზე, რომ მიხვიდეთ, ხელახლა, რომ ახლოდან ნახოთ &middot; &larr; &rarr; ნახატიდან ნახატზე</span></p>
     <p class="g3d-load"></p>
     <div class="g3d-bar">
       <div class="g3d-rooms"></div>
@@ -102,12 +103,14 @@
         <button type="button" class="g3d-next" aria-label="Next drawing">&rarr;</button>
       </div>
     </div>
+   </div>
   </div>
   <style>
     .has-3d .dr-series { display: none; }
-    .g3d { position: relative; height: calc(100svh - var(--header-h)); margin: var(--s-5) 0 0; background: #1D2124; color: #F1EEE7; overflow: hidden; }
+    .g3d { position: relative; margin: var(--s-5) 0 0; background: #1D2124; color: #F1EEE7; }
+    .g3d-stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); overflow: hidden; overflow: clip; }
     .g3d[hidden] { display: none; }
-    .g3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+    .g3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline: none; }   /* a vertical swipe is the walk */
     .g3d-top { position: absolute; top: 16px; left: 16px; display: grid; gap: 4px; pointer-events: none; }
     .g3d-room { color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 6px 10px; justify-self: start; }
     .g3d-count { font-size: 0.8125rem; color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 5px 10px; justify-self: start; }
@@ -505,109 +508,126 @@
     tr.rotation.x = Math.PI / 2; tr.position.set(s * (HALF - 1.1), HEIGHT - 0.01, zBack - total / 2); scene.add(tr);
   });
 
-  /* ---------- moving about ---------- */
-  const state = { pos: new THREE.Vector3(0, EYE, zBack - 0.6), yaw: 0, pitch: -0.02 };
-  const clampPos = (p) => {
-    p.x = Math.min(HALF - 0.55, Math.max(-HALF + 0.55, p.x));
-    p.z = Math.min(zBack - 0.45, Math.max(zEnd + 0.6, p.z));
-    p.y = EYE; return p;
-  };
-  let tween = null, current = -1;
+  /* ---------- moving about: the page's own scroll is the walk ----------
+     Scrolling walks down the middle of the hall and nothing else; at the end
+     wall the page carries on to the footer. Dragging only looks around. A
+     drawing clicked is a step off the path to stand in front of it; the next
+     scroll walks you back onto the path. */
+  const stage = box.querySelector(".g3d-stage");
+  const header = document.querySelector(".site-header");
+  const PX_PER_M = 150;
+  const pathStart = zBack - 0.6, pathEnd = zEnd + 2.9, pathLen = pathStart - pathEnd;
+  const state = { pos: new THREE.Vector3(0, EYE, pathStart), yaw: 0, pitch: -0.02 };
+  const lookOff = { yaw: 0, pitch: 0 };      /* what dragging adds to the view */
+  let focus = -1, last = -1, blend = null, quietUntil = 0, top0 = 0, span = 1;
   const ease = (t) => 1 - Math.pow(1 - t, 4);
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  function moveTo(pos, yaw, pitch, ms) {
-    tween = { p0: state.pos.clone(), y0: state.yaw, x0: state.pitch, p1: clampPos(pos.clone()), y1: state.yaw + wrap(yaw - state.yaw), x1: pitch, t0: performance.now(), ms: reduce ? 0 : ms };
+  const headerH = () => (header ? header.offsetHeight : 0);
+
+  function layout() {
+    span = Math.max(1, Math.round(pathLen * PX_PER_M));
+    box.style.height = (stage.offsetHeight + span) + "px";
+    top0 = box.getBoundingClientRect().top + window.pageYOffset - headerH();
+  }
+  const progress = () => Math.min(1, Math.max(0, (window.pageYOffset - top0) / span));
+  const pathZ = () => pathStart - progress() * pathLen;
+  const scrollFor = (z) => top0 + Math.min(1, Math.max(0, (pathStart - z) / pathLen)) * span;
+
+  function pose() {     /* where the camera should be right now */
+    if (focus >= 0) {
+      const p = pieces[focus];
+      return { pos: p.stand, yaw: p.yaw + lookOff.yaw, pitch: p.pitch + lookOff.pitch };
+    }
+    return { pos: new THREE.Vector3(0, EYE, pathZ()), yaw: lookOff.yaw, pitch: -0.02 + lookOff.pitch };
+  }
+  function glide(ms) {
+    blend = { pos: state.pos.clone(), yaw: state.yaw, pitch: state.pitch, t0: performance.now(), ms: reduce ? 0 : ms };
   }
   function goPiece(i) {
     i = (i + pieces.length) % pieces.length;
     const p = pieces[i];
-    moveTo(p.stand, p.yaw, p.pitch, Math.min(2200, 700 + state.pos.distanceTo(p.stand) * 140));
-    current = i; ui();
+    const far = state.pos.distanceTo(p.stand);
+    lookOff.yaw = 0; lookOff.pitch = 0;
+    glide(Math.min(2000, 650 + far * 120));
+    focus = i; last = i;
+    quietUntil = performance.now() + 200;
+    window.scrollTo({ top: scrollFor(p.stand.z), behavior: "instant" });
+    ui();
+  }
+  function leave() {
+    if (focus < 0) return;
+    focus = -1; lookOff.yaw = 0; lookOff.pitch = 0;
+    glide(700); ui();
   }
   function openViewer(i) { if (pieces[i]) pieces[i].b.click(); }
+  function nearest() {
+    const z = pathZ();
+    let best = 0, bd = 1e9;
+    pieces.forEach((p, i) => { const d = Math.abs(p.stand.z - z); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  window.addEventListener("scroll", () => { if (performance.now() > quietUntil) leave(); }, { passive: true });
 
-  const keys = new Set();
-  const inView = () => { const r = box.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; };
+  const inView = () => { const r = stage.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; };
   const viewer = document.getElementById("drView");
   addEventListener("keydown", (e) => {
     if ((viewer && viewer.open) || /input|textarea|select/i.test(e.target.tagName) || !inView()) return;
-    const k = e.key.toLowerCase();
-    if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) { keys.add(k); tween = null; e.preventDefault(); }
-    if (k === "enter" && current >= 0 && e.target === document.body) { e.preventDefault(); openViewer(current); }
-    if (k === "." || k === "n") goPiece(current + 1);
-    if (k === "," || k === "p") goPiece(current - 1);
+    if (e.key === "ArrowRight") { e.preventDefault(); goPiece(focus >= 0 ? focus + 1 : nearest()); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goPiece(focus >= 0 ? focus - 1 : nearest()); }
+    if (e.key === "Enter" && focus >= 0 && (e.target === document.body || e.target === canvas)) { e.preventDefault(); openViewer(focus); }
+    if (e.key === "Escape" && focus >= 0) leave();
   });
-  addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
-  addEventListener("blur", () => keys.clear());
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function pick(e) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    return ray.intersectObjects(arts.concat(floor), false)[0] || null;
+    return ray.intersectObjects(arts, false)[0] || null;
   }
   let drag = null;
-  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerdown", (e) => {
+    drag = { x: e.clientX, y: e.clientY, moved: 0, touch: e.pointerType !== "mouse" };
+    if (!drag.touch) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; });   /* the page took the swipe: a walk */
   canvas.addEventListener("pointermove", (e) => {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
       if (drag.moved > 6) {
-        tween = null;
-        state.yaw += dx * 0.0042;
-        state.pitch = Math.max(-0.6, Math.min(0.6, state.pitch + dy * 0.0042));
+        blend = null;
+        lookOff.yaw += dx * 0.0042;
+        if (!drag.touch) lookOff.pitch = Math.max(-0.55, Math.min(0.55, lookOff.pitch + dy * 0.0042));
         canvas.style.cursor = "grabbing";
       }
       return;
     }
     if (e.pointerType !== "mouse") return;
     const h = pick(e);
-    canvas.style.cursor = !h ? "grab" : h.object === floor ? "crosshair" : (h.object.userData.index === current && !tween ? "zoom-in" : "pointer");
+    canvas.style.cursor = !h ? "grab" : (h.object.userData.index === focus && !blend ? "zoom-in" : "pointer");
   });
   canvas.addEventListener("pointerup", (e) => {
     const d = drag; drag = null; canvas.style.cursor = "grab";
     if (!d || d.moved > 6) return;
     const h = pick(e);
-    if (!h) return;
-    if (h.object === floor) {
-      const to = clampPos(new THREE.Vector3(h.point.x, EYE, h.point.z));
-      const dx = to.x - state.pos.x, dz = to.z - state.pos.z;
-      const yaw = Math.hypot(dx, dz) > 0.3 ? Math.atan2(-dx, -dz) : state.yaw;
-      moveTo(to, yaw, -0.02, Math.min(2000, 500 + Math.hypot(dx, dz) * 160));
-      current = -1; ui();
-      return;
-    }
+    if (!h) { leave(); return; }
     const i = h.object.userData.index;
-    if (i === current && state.pos.distanceTo(pieces[i].stand) < 0.35) openViewer(i);
-    else goPiece(i);
+    if (i === focus && !blend) openViewer(i); else goPiece(i);
   });
-  /* the wheel walks; at either end of the hall it scrolls the page again */
-  canvas.addEventListener("wheel", (e) => {
-    const f = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
-    const next = clampPos(state.pos.clone().addScaledVector(f, -e.deltaY * 0.004));
-    if (next.distanceTo(state.pos) < 0.002) return;
-    e.preventDefault(); tween = null; current = -1;
-    state.pos.copy(next); ui();
-  }, { passive: false });
 
   /* ---------- the controls on screen ---------- */
   const roomEl = box.querySelector(".g3d-room"), countEl = box.querySelector(".g3d-count");
   const roomBtns = rooms.map((r, i) => {
     const b = document.createElement("button"); b.type = "button";
     b.innerHTML = r.title + ' <span class="num">' + series[i].items.length + "</span>";
-    b.addEventListener("click", () => goPiece(r.first));
+    b.addEventListener("click", () => { leave(); window.scrollTo({ top: scrollFor(i === 0 ? pathStart : r.start - 0.9), behavior: reduce ? "instant" : "smooth" }); });
     box.querySelector(".g3d-rooms").appendChild(b); return b;
   });
-  function nearest() {
-    let best = 0, bd = 1e9;
-    pieces.forEach((p, i) => { const d = p.stand.distanceTo(state.pos); if (d < bd) { bd = d; best = i; } });
-    return best;
-  }
-  box.querySelector(".g3d-prev").addEventListener("click", () => goPiece(current < 0 ? nearest() : current - 1));
-  box.querySelector(".g3d-next").addEventListener("click", () => goPiece(current < 0 ? nearest() : current + 1));
+  box.querySelector(".g3d-prev").addEventListener("click", () => goPiece(focus >= 0 ? focus - 1 : nearest()));
+  box.querySelector(".g3d-next").addEventListener("click", () => goPiece(focus >= 0 ? focus + 1 : nearest()));
   const closeBtn = box.querySelector(".g3d-close");
-  closeBtn.addEventListener("click", () => openViewer(current));
+  closeBtn.addEventListener("click", () => openViewer(focus));
   let lastRoom = -1;
   function ui() {
     let ri = rooms.findIndex((r) => state.pos.z <= r.start && state.pos.z > r.end);
@@ -617,45 +637,41 @@
       roomEl.textContent = T("Room ", "ᲓᲐᲠᲑᲐᲖᲘ ") + (ri + 1) + " · " + rooms[ri].title;
       roomBtns.forEach((b, i) => b.setAttribute("aria-current", i === ri ? "true" : "false"));
     }
-    countEl.textContent = current >= 0 ? (current + 1) + " / " + pieces.length + " · " + pieces[current].name : "";
-    closeBtn.disabled = current < 0;
+    countEl.textContent = focus >= 0 ? (focus + 1) + " / " + pieces.length + " · " + pieces[focus].name : "";
+    closeBtn.disabled = focus < 0;
   }
+  /* closing the close-up: stay at that piece (the viewer may have moved on) */
+  if (viewer) viewer.addEventListener("close", () => {
+    const n = parseInt(document.getElementById("drCount").textContent, 10) - 1;
+    if (n >= 0 && pieces[n] && n !== focus) goPiece(n);
+  });
 
   /* ---------- the loop ---------- */
   function resize() {
-    const w = box.clientWidth, h = box.clientHeight;
+    const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w < 700 ? 74 : 60;
     camera.updateProjectionMatrix();
+    layout();
   }
-  new ResizeObserver(resize).observe(box);
+  new ResizeObserver(resize).observe(stage);
+  addEventListener("load", layout);
   resize();
-  let visible = true, running = false, last = performance.now();
+  let visible = true, running = false;
   function loop(now) {
     running = true;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (tween) {
-      const t = tween.ms ? Math.min(1, (now - tween.t0) / tween.ms) : 1, k = ease(t);
-      state.pos.lerpVectors(tween.p0, tween.p1, k);
-      state.yaw = tween.y0 + (tween.y1 - tween.y0) * k;
-      state.pitch = tween.x0 + (tween.x1 - tween.x0) * k;
-      if (t >= 1) tween = null;
-      ui();
+    const to = pose();
+    if (blend) {
+      const t = blend.ms ? Math.min(1, (now - blend.t0) / blend.ms) : 1, k = ease(t);
+      state.pos.lerpVectors(blend.pos, to.pos, k);
+      state.yaw = blend.yaw + wrap(to.yaw - blend.yaw) * k;
+      state.pitch = blend.pitch + (to.pitch - blend.pitch) * k;
+      if (t >= 1) blend = null;
+    } else {
+      state.pos.copy(to.pos); state.yaw = to.yaw; state.pitch = to.pitch;
     }
-    if (keys.size) {
-      const f = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
-      const r = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
-      const v = new THREE.Vector3();
-      if (keys.has("w") || keys.has("arrowup")) v.add(f);
-      if (keys.has("s") || keys.has("arrowdown")) v.sub(f);
-      if (keys.has("d")) v.add(r);
-      if (keys.has("a")) v.sub(r);
-      if (keys.has("arrowleft")) state.yaw += 1.7 * dt;
-      if (keys.has("arrowright")) state.yaw -= 1.7 * dt;
-      if (v.lengthSq()) { clampPos(state.pos.addScaledVector(v.normalize(), 2.6 * dt)); current = -1; }
-      ui();
-    }
+    ui();
     camera.position.copy(state.pos);
     camera.rotation.set(state.pitch, state.yaw, 0);
     renderer.render(scene, camera);
@@ -663,9 +679,9 @@
   }
   new IntersectionObserver((en) => {
     visible = en[0].isIntersecting;
-    if (visible && !running) { last = performance.now(); requestAnimationFrame(loop); }
-  }).observe(box);
-  window.__g3d = { goPiece, state, pieces, rooms };   /* test hook */
+    if (visible && !running) requestAnimationFrame(loop);
+  }).observe(stage);
+  window.__g3d = { goPiece, state, pieces, rooms, scrollFor, layout };   /* test hook */
   ui();
   requestAnimationFrame(loop);
 </script>

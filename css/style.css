@@ -937,18 +937,14 @@ html[data-lang="ka"] .client-logo .l.ka { display: block; }
 .plate:has(> .client-logo) > .ink,
 .case-plate-side:has(> .client-logo) .ink { opacity: 0.22; }
 
-/* the site itself, a capture panning slowly inside a plate */
+/* the site itself, a capture panning slowly inside a plate: the whole width of
+   the plate under the client's logo, down to the bottom edge */
 .plate-site {
   position: absolute;
   z-index: 2;
-  right: 7%;
-  bottom: -12%;
-  width: 52%;
-  aspect-ratio: 9 / 13;
+  inset: 22% 0 0 0;
   overflow: hidden;
   background: #16172c;
-  box-shadow: 0 0 0 1px rgba(241, 238, 231, 0.18);
-  transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * -8%), 0);
 }
 .site-preview { display: flex; flex-direction: column; min-height: 0; margin: 0; background: #16172c; overflow: hidden; text-decoration: none; }
 .site-preview-view { position: relative; flex: 1; min-height: 0; overflow: hidden; height: 100%; }

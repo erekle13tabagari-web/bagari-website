@@ -83,9 +83,92 @@
   <section class="section case-head">
     <p class="label rv"><a href="index.html#studio" class="case-back"><span class="l en">← Studio</span><span class="l ka">← ᲡᲢᲣᲓᲘᲐ</span></a></p>
     <h1 class="case-title rv"><span class="l en">Drawings</span><span class="l ka">ᲜᲐᲮᲐᲢᲔᲑᲘ</span></h1>
-    <p class="lede rv" style="max-width:46ch"><span class="l en">Drawings by Erekle Tabagari, the hand behind the studio's pictures. Four series, 56 pieces.</span><span class="l ka">ერეკლე თაბაგარის ნახატები: ეს ის ხელია, რომელიც სტუდიის სურათებს ხატავს. ოთხი სერია, 56 ნამუშევარი.</span></p>
     <nav class="dr-index label rv" aria-label="Series"><a href="#alphabet"><span class="l en">Alphabet</span><span class="l ka">ᲐᲜᲑᲐᲜᲘ</span> <span class="num">26</span></a> · <a href="#black-and-white"><span class="l en">Black and white</span><span class="l ka">ᲨᲐᲕ-ᲗᲔᲗᲠᲘ</span> <span class="num">18</span></a> · <a href="#colour"><span class="l en">Colour</span><span class="l ka">ᲤᲔᲠᲐᲓᲘ</span> <span class="num">8</span></a> · <a href="#seasons"><span class="l en">Seasons</span><span class="l ka">ᲡᲔᲖᲝᲜᲔᲑᲘ</span> <span class="num">4</span></a></nav>
   </section>
+
+  <div class="g3d" id="g3d" hidden>
+   <div class="g3d-stage">
+    <canvas tabindex="0" aria-label="A 3D gallery of the drawings. Click in and the mouse looks around; W A S D to walk, Shift to run; click a drawing to walk to it; Esc frees the mouse."></canvas>
+    <div class="g3d-top">
+      <span class="g3d-room label"></span>
+      <span class="g3d-count"></span>
+    </div>
+    <p class="g3d-help"><span class="l en">Click in, then the mouse is your head &middot; W A S D to walk, Shift to run &middot; click a drawing to walk to it, again to see it up close &middot; Esc frees the mouse</span><span class="l ka">დააწკაპეთ და მაუსი თქვენი თავია &middot; W A S D სასიარულოდ, Shift სირბილისთვის &middot; დააწკაპეთ ნახატზე, რომ მიხვიდეთ, ხელახლა, რომ ახლოდან ნახოთ &middot; Esc ათავისუფლებს მაუსს</span></p>
+    <div class="g3d-stick" aria-hidden="true"><span></span></div>
+    <div class="g3d-cross" aria-hidden="true"></div>
+    <p class="g3d-enter" aria-hidden="true"><span class="l en">Click to look around with the mouse</span><span class="l ka">დააწკაპეთ, რომ მაუსით მიმოიხედოთ</span></p>
+    <p class="g3d-esc" aria-hidden="true"><span class="l en">Esc frees the mouse</span><span class="l ka">Esc ათავისუფლებს მაუსს</span></p>
+    <p class="g3d-toast" role="status"><span class="l en">Press Esc again to leave full screen</span><span class="l ka">ხელახლა დააჭირეთ Esc-ს სრული ეკრანიდან გასასვლელად</span></p>
+    <p class="g3d-load"></p>
+    <div class="g3d-bar">
+      <div class="g3d-rooms"></div>
+      <div class="g3d-nav">
+        <button type="button" class="g3d-prev" aria-label="Previous drawing">&larr;</button>
+        <button type="button" class="g3d-close"><span class="l en">Up close</span><span class="l ka">ახლოდან</span></button>
+        <button type="button" class="g3d-next" aria-label="Next drawing">&rarr;</button>
+        <button type="button" class="g3d-fs" aria-pressed="false" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>
+      </div>
+    </div>
+   </div>
+  </div>
+  <style>
+    .has-3d .dr-series { display: none; }
+    .g3d { position: relative; margin: var(--s-5) 0 0; background: #1D2124; color: #F1EEE7; }
+    .g3d-stage { position: relative; height: calc(100svh - var(--header-h)); overflow: hidden; }
+    .g3d-stick { position: absolute; left: 20px; bottom: 84px; width: 124px; height: 124px; border-radius: 50%; display: none; place-items: center;
+      background: rgba(241,238,231,0.08); border: 1px solid rgba(241,238,231,0.35); touch-action: none; -webkit-user-select: none; user-select: none; }
+    .g3d-stick span { width: 52px; height: 52px; border-radius: 50%; background: rgba(241,238,231,0.28); border: 1px solid rgba(241,238,231,0.6); transition: transform var(--fast) var(--ease); }
+    .g3d-stick.on span { transition: none; background: rgba(241,238,231,0.42); }
+    .g3d.is-touch .g3d-stick { display: grid; }
+    .g3d-stage:fullscreen { height: 100vh; height: 100dvh; }
+    .g3d-stage:-webkit-full-screen { height: 100vh; }
+    .g3d-cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #F1EEE7; box-shadow: 0 0 0 1px rgba(29,33,36,0.55); display: none; pointer-events: none; transition: all var(--fast) var(--ease); }
+    .g3d.is-locked .g3d-cross { display: block; }
+    .g3d-cross.on-art { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: transparent; border: 2px solid #F1EEE7; box-shadow: 0 0 0 1px rgba(29,33,36,0.55), inset 0 0 0 1px rgba(29,33,36,0.55); }
+    .g3d-cross.on-floor { width: 14px; height: 4px; margin: -2px 0 0 -7px; border-radius: 2px; }
+    .g3d-enter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; background: rgba(29,33,36,0.78); color: #F1EEE7; font-size: 0.875rem; font-weight: 700; pointer-events: none; transition: opacity var(--slow) var(--ease); }
+    .g3d.is-locked .g3d-enter, .g3d.is-touch .g3d-enter, .g3d.no-lock .g3d-enter { opacity: 0; }
+    .g3d-esc { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); margin: 0; padding: 5px 10px; background: rgba(29,33,36,0.72); color: #F1EEE7; font-size: 0.75rem; pointer-events: none; display: none; }
+    .g3d.is-locked .g3d-esc { display: block; }
+    .g3d.is-locked .g3d-help { display: none; }
+    .g3d.is-locked canvas { cursor: none; }
+    .g3d-nav .g3d-fs { display: grid; place-items: center; }
+    .g3d-toast { position: absolute; left: 50%; top: 52px; transform: translate(-50%, -6px); margin: 0; padding: 8px 14px; background: rgba(29,33,36,0.85); color: #F1EEE7; font-size: 0.8125rem; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease); }
+    .g3d-toast.on { opacity: 1; transform: translate(-50%, 0); }
+    .g3d.is-full .g3d-esc .l::after { content: ""; }
+    .g3d-nav .g3d-fs[hidden] { display: none; }
+    .g3d.is-full canvas { touch-action: none; }   /* full screen: a finger looks in every direction */
+    .g3d.is-fake-full .g3d-stage { position: fixed; inset: 0; z-index: 200; height: 100vh; height: 100dvh; }
+    .g3d.is-fake-full .g3d-bar { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .g3d.is-fake-full .g3d-stick { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .g3d.is-fake-full .g3d-top { top: calc(16px + env(safe-area-inset-top, 0px)); }
+    html.g3d-noscroll, html.g3d-noscroll body { overflow: hidden; }
+    .g3d.is-touch .g3d-help { display: none; }
+    .g3d[hidden] { display: none; }
+    .g3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; outline: none; }   /* a vertical swipe still scrolls the page */
+    .g3d-top { position: absolute; top: 16px; left: 16px; display: grid; gap: 4px; pointer-events: none; }
+    .g3d-room { color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 6px 10px; justify-self: start; }
+    .g3d-count { font-size: 0.8125rem; color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 5px 10px; justify-self: start; }
+    .g3d-count:empty { display: none; }
+    .g3d-help { position: absolute; top: 16px; right: 16px; max-width: 30ch; margin: 0; font-size: 0.75rem; line-height: 1.45; color: #F1EEE7; background: rgba(29,33,36,0.72); padding: 8px 10px; pointer-events: none; }
+    .g3d-load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; font-size: 0.8125rem; color: #F1EEE7; background: rgba(29,33,36,0.8); padding: 8px 12px; pointer-events: none; transition: opacity var(--slow) var(--ease); }
+    .g3d-load.done, .g3d-load:empty { opacity: 0; }
+    .g3d-bar { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; padding: 0 16px; pointer-events: none; }
+    .g3d-rooms, .g3d-nav { display: flex; gap: 2px; pointer-events: auto; }
+    .g3d-bar button { min-height: 2.75rem; padding: 0 0.9rem; border: 0; background: #1D2124; color: #9DA2A5; font: inherit; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+    .g3d-bar button .num { color: inherit; opacity: 0.7; font-weight: 400; margin-left: 0.3em; font-size: 0.6875rem; }
+    .g3d-bar button:hover, .g3d-bar button[aria-current="true"] { color: #F1EEE7; }
+    .g3d-bar button[aria-current="true"] { box-shadow: inset 0 -3px 0 #F1EEE7; }
+    .g3d-nav button { font-size: 0.875rem; }
+    .g3d-nav .g3d-close { background: #F1EEE7; color: #1D2124; font-size: 0.75rem; }
+    .g3d-nav .g3d-close:disabled { opacity: 0.45; cursor: default; }
+    .g3d-bar button:focus-visible { outline: 2px solid #9FB1AD; outline-offset: 2px; }
+    @media (max-width: 720px) {
+      .g3d-help { display: none; }
+      .g3d-rooms { display: none; }
+    }
+  </style>
+
 
   <section class="section dr-series" id="alphabet" aria-labelledby="alphabet-h">
     <div class="dr-head rv">
@@ -247,142 +330,634 @@
     });
   })();
 </script>
-<script>
-  /* the exhibition walk: each series becomes a room, and scrolling down walks
-     sideways along the walls. Without JS or with reduced motion the grid stays. */
-  (function () {
-    var main = document.querySelector(".drawings-page");
-    var rooms = Array.prototype.slice.call(main.querySelectorAll(".dr-series"));
-    if (!rooms.length || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.innerHeight < 440) return;   /* a phone on its side: the grid reads better */
+<script type="module">
+  /* TEST: the drawings as a 3D gallery (three.js). Four rooms in a row, the
+     pieces hung on the walls; the grid stays hidden below as the fallback and
+     as the source of the close-up viewer. */
+  import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-    var grounds = { "black-and-white": "ground-paper", "colour": "ground-green" };
-    var gal = document.createElement("div"), stage = document.createElement("div"), track = document.createElement("div");
-    gal.className = "gal"; stage.className = "gal-stage"; track.className = "gal-track";
-    gal.id = "gallery";
-    rooms[0].parentNode.insertBefore(gal, rooms[0]);
-    gal.appendChild(stage); stage.appendChild(track);
+  const main = document.querySelector(".drawings-page");
+  const box = document.getElementById("g3d");
+  const canvas = box.querySelector("canvas");
+  const ka = document.documentElement.getAttribute("data-lang") === "ka";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T = (en, ge) => (ka ? ge : en);
 
-    var map = document.createElement("nav");
-    map.className = "gal-map";
-    map.setAttribute("aria-label", document.documentElement.getAttribute("data-lang") === "ka" ? "დარბაზები" : "Rooms");
-    var buttons = [];
-    rooms.forEach(function (room, i) {
-      room.classList.add("gal-room");
-      if (grounds[room.id]) room.classList.add(grounds[room.id]);
-      track.appendChild(room);
-      var head = room.querySelector(".dr-head");
-      var no = document.createElement("p");
-      no.className = "gal-room-no label";
-      no.innerHTML = '<span class="l en">Room ' + (i + 1) + '</span><span class="l ka">ᲓᲐᲠᲑᲐᲖᲘ ' + (i + 1) + '</span>';
-      head.insertBefore(no, head.firstChild);
-      if (i === 0) {
-        var hint = document.createElement("p");
-        hint.className = "gal-hint";
-        hint.innerHTML = '<span class="l en">Scroll to walk through</span><span class="l ka">გადაახვიეთ და გაიარეთ</span>';
-        head.appendChild(hint);
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); }
+  catch (e) { box.remove(); throw e; }
+  box.hidden = false;
+  main.classList.add("has-3d");
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  /* the labels are painted once, so the hosted Helvetica must be in first */
+  const FONT = '"Bagari Helvetica", "Noto Sans Georgian", "Helvetica Neue", Helvetica, Arial, sans-serif';
+  if (document.fonts && document.fonts.load) {
+    await Promise.race([
+      Promise.all([document.fonts.load('700 46px "Bagari Helvetica"'), document.fonts.load('400 30px "Bagari Helvetica"')]),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]).catch(() => {});
+  }
+
+  const SLATE = 0x1d2124;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(SLATE);
+  scene.fog = new THREE.Fog(SLATE, 13, 36);
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 90);
+  camera.rotation.order = "YXZ";
+
+  /* ---------- the collection, read from the grid ---------- */
+  const buttons = Array.from(document.querySelectorAll(".dr-item"));
+  const series = Array.from(document.querySelectorAll(".dr-series")).map((s) => {
+    const h = s.querySelector(".case-h .l." + (ka ? "ka" : "en")) || s.querySelector(".case-h");
+    return { id: s.id, title: h.textContent.trim(), items: Array.from(s.querySelectorAll(".dr-item")) };
+  });
+  const thumbOf = (b) => {
+    const img = b.querySelector("img.dr-art");
+    if (img) return img.getAttribute("src");
+    const m = /url\(['"]?([^'")]+)/.exec(b.querySelector(".ink").getAttribute("style") || "");
+    return m && m[1];
+  };
+
+  /* ---------- small canvas textures ---------- */
+  function canvasTex(w, h, draw) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    draw(c.getContext("2d"), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }
+  const shade = canvasTex(4, 256, (g, w, h) => {     /* walls: a little darker at ceiling and floor */
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, "#d6d6d6"); gr.addColorStop(0.3, "#ffffff"); gr.addColorStop(0.8, "#fafafa"); gr.addColorStop(1, "#d0d0d0");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  const glow = canvasTex(256, 256, (g, w, h) => {    /* the pool of light from a spot */
+    const gr = g.createRadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.5, w / 2);
+    gr.addColorStop(0, "rgba(255,248,228,1)"); gr.addColorStop(0.55, "rgba(255,248,228,0.35)"); gr.addColorStop(1, "rgba(255,248,228,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+
+  /* ---------- the building ---------- */
+  const WALL = 7, HALF = WALL / 2, HEIGHT = 3.6, EYE = 1.6;
+  const WALLS = { "alphabet": 0xF1EEE7, "black-and-white": 0xE4E0D6, "colour": 0x0E3B33, "seasons": 0xF1EEE7 };
+  const wallMat = (c) => new THREE.MeshBasicMaterial({ color: c, map: shade });
+  const plane = (w, h, mat) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  const lintelMat = new THREE.MeshBasicMaterial({ color: SLATE });
+  const frameMat = new THREE.MeshBasicMaterial({ color: 0x16191b });
+  const matMat = new THREE.MeshBasicMaterial({ color: 0xF7F5F0 });
+  const pieces = [], arts = [], rooms = [], tour = [], blocks = [];   /* tour: the order they hang in; blocks: free-standing walls */
+  let loaded = 0;
+  const loadEl = box.querySelector(".g3d-load");
+  function tick() {
+    loaded++;
+    loadEl.textContent = T("Hanging the drawings ", "ნახატებს ვკიდებთ ") + loaded + " / " + buttons.length;
+    if (loaded >= buttons.length) loadEl.classList.add("done");
+  }
+
+  function artTexture(b, mesh) {
+    const src = thumbOf(b), mask = b.hasAttribute("data-mask");
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      let t;
+      if (mask) {               /* single-fill ink: tint it slate on a clear ground */
+        t = canvasTex(img.naturalWidth, img.naturalHeight, (g, w, h) => {
+          g.drawImage(img, 0, 0, w, h);
+          g.globalCompositeOperation = "source-in";
+          g.fillStyle = "#1D2124"; g.fillRect(0, 0, w, h);
+        });
+      } else {
+        t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
       }
-      var b = document.createElement("button");
-      b.type = "button";
-      b.innerHTML = room.querySelector(".case-h").innerHTML;
-      b.addEventListener("click", function () { go(roomX[i]); });
-      map.appendChild(b);
-      buttons.push(b);
+      mesh.material.map = t; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true;
+      tick();
+    };
+    img.onerror = tick;
+    img.src = src;
+  }
+
+  function label(name, sub, light) {
+    return canvasTex(512, 200, (g, w, h) => {
+      g.fillStyle = light ? "#F1EEE7" : "#1D2124"; g.fillRect(0, 0, w, h);
+      g.fillStyle = light ? "#1D2124" : "#F1EEE7";
+      g.font = "700 46px " + FONT; g.textBaseline = "top";
+      let line = "", lines = [];
+      name.split(" ").forEach((wd) => { const tr = line ? line + " " + wd : wd; if (g.measureText(tr).width > w - 56 && line) { lines.push(line); line = wd; } else line = tr; });
+      lines.push(line); lines = lines.slice(0, 2);
+      lines.forEach((l, i) => g.fillText(l, 28, 26 + i * 54));
+      g.font = "400 30px " + FONT; g.globalAlpha = 0.7;
+      g.fillText(sub, 28, h - 52);
     });
-    stage.appendChild(map);
+  }
 
-    var items = Array.prototype.slice.call(track.querySelectorAll(".dr-item"));
-    items.forEach(function (it) {
-      var w = +it.getAttribute("data-w"), h = +it.getAttribute("data-h");
-      if (w && h) it.style.setProperty("--ar", (w / h).toFixed(4));
+  /* hang one piece: wall L, R or E (the end wall); along = z (x on E) */
+  function hang(b, wall, along, y, size, opts) {
+    const index = buttons.indexOf(b);
+    const ar = (+b.getAttribute("data-w")) / (+b.getAttribute("data-h")) || 1;
+    const h = ar > 1.05 ? size * 0.8 : size, w = h * ar;
+    const g = new THREE.Group();
+    if (wall === "L") { g.position.set(-HALF, y, along); g.rotation.y = Math.PI / 2; }
+    if (wall === "R") { g.position.set(HALF, y, along); g.rotation.y = -Math.PI / 2; }
+    if (wall === "E") { g.position.set(along, y, opts.zEnd); }
+    const pad = opts.mat ? h * 0.085 : 0, bd = Math.max(0.025, h * 0.03);
+    const light = plane((w + pad * 2) * 2.3, (h + pad * 2) * 2.4, new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: opts.green ? 0.16 : 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
+    light.position.set(0, h * 0.25, 0.004); g.add(light);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(w + pad * 2 + bd * 2, h + pad * 2 + bd * 2, 0.04), frameMat);
+    fr.position.z = 0.02; g.add(fr);
+    if (pad) { const m = plane(w + pad * 2, h + pad * 2, matMat); m.position.z = 0.041; g.add(m); }
+    const art = plane(w, h, new THREE.MeshBasicMaterial({ color: opts.mat ? 0xF7F5F0 : 0xdddddd, transparent: b.hasAttribute("data-mask") }));
+    art.position.z = 0.043; art.userData.index = index; g.add(art); arts.push(art);
+    if (opts.label) {
+      const lb = plane(0.34, 0.133, new THREE.MeshBasicMaterial({ map: label(b.getAttribute("data-name"), opts.sub, !opts.green) }));
+      lb.position.set(w / 2 + pad + bd + 0.08 + 0.17, -h / 2 - pad + 0.07, 0.003); g.add(lb);
+    }
+    scene.add(g);
+    artTexture(b, art);
+    /* where to stand to see it, and how to look */
+    const n = wall === "L" ? new THREE.Vector3(1, 0, 0) : wall === "R" ? new THREE.Vector3(-1, 0, 0) : new THREE.Vector3(0, 0, 1);
+    const d = Math.max(1.55, (h + pad * 2) * 1.75);
+    const stand = g.position.clone().addScaledVector(n, d); stand.y = EYE;
+    const yaw = wall === "L" ? Math.PI / 2 : wall === "R" ? -Math.PI / 2 : 0;
+    pieces[index] = { b, index, stand, yaw, pitch: Math.atan2(y - EYE, d), room: opts.room, name: b.getAttribute("data-name") };
+    tour.push(index);
+    /* a soft pool on the floor below */
+    const pool = plane(w * 2.2 + 0.6, 1.4, new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }));
+    pool.rotation.x = -Math.PI / 2; pool.position.copy(g.position).addScaledVector(n, 0.55); pool.position.y = 0.003;
+    scene.add(pool);
+  }
+
+
+  /* a drawing as a whole free-standing wall, facing you as you come in */
+  function mural(b, z, opts) {
+    const index = buttons.indexOf(b);
+    const ar = (+b.getAttribute("data-w")) / (+b.getAttribute("data-h")) || 1;
+    const H = 3.3, W = H * ar, D = 0.3;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), lintelMat);
+    body.position.set(0, H / 2, z - D / 2); scene.add(body);
+    blocks.push({ x0: -W / 2, x1: W / 2, z0: z - D, z1: z });
+    const back = plane(W - 0.02, H - 0.02, wallMat(0xE4E0D6)); back.rotation.y = Math.PI; back.position.set(0, H / 2, z - D - 0.002); scene.add(back);
+    const art = plane(W, H, new THREE.MeshBasicMaterial({ color: 0xF7F5F0 }));
+    art.position.set(0, H / 2, z + 0.002); art.userData.index = index; scene.add(art); arts.push(art);
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {      /* the large file: paper, then the ink in slate */
+      const ink = document.createElement("canvas"); ink.width = img.naturalWidth; ink.height = img.naturalHeight;
+      const gi = ink.getContext("2d"); gi.drawImage(img, 0, 0); gi.globalCompositeOperation = "source-in"; gi.fillStyle = "#1D2124"; gi.fillRect(0, 0, ink.width, ink.height);
+      const t = canvasTex(ink.width, ink.height, (g, w, h) => { g.fillStyle = "#F7F5F0"; g.fillRect(0, 0, w, h); g.drawImage(ink, w * 0.04, h * 0.04, w * 0.92, h * 0.92); });
+      t.anisotropy = 8;
+      art.material.map = t; art.material.color.set(0xffffff); art.material.needsUpdate = true;
+      tick();
+    };
+    img.onerror = tick;
+    img.src = b.getAttribute("data-full");
+    const lb = plane(0.42, 0.164, new THREE.MeshBasicMaterial({ map: label(b.getAttribute("data-name"), opts.sub, false) }));
+    lb.position.set(W / 2 - 0.26, 0.42, z + 0.004); scene.add(lb);
+    const glowWall = plane(W * 1.6, H * 1.3, new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glowWall.position.set(0, H * 0.62, z + 0.006); scene.add(glowWall);
+    const d = 3.4;
+    pieces[index] = { b, index, stand: new THREE.Vector3(0, EYE, z + d), yaw: 0, pitch: Math.atan2(H / 2 - EYE, d), room: opts.room, name: b.getAttribute("data-name") };
+    tour.push(index);
+  }
+
+  function lintel(z, text) {      /* a doorway: two piers and a beam with the room's name */
+    [-1, 1].forEach((s) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, HEIGHT, 0.5), lintelMat);
+      p.position.set(s * (HALF - 0.175), HEIGHT / 2, z); scene.add(p);
     });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(WALL, 0.5, 0.5), lintelMat);
+    beam.position.set(0, HEIGHT - 0.25, z); scene.add(beam);
+    const t = plane(4.2, 0.42, new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(2048, 205, (g, w, h) => {
+      g.fillStyle = "#F1EEE7"; g.font = "700 92px " + FONT; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(text, w / 2, h / 2 + 4);
+    }) }));
+    t.position.set(0, HEIGHT - 0.25, z + 0.252); scene.add(t);
+  }
 
-    /* the walk: the gallery is as tall as its walls are long */
-    var maxX = 0, top0 = 0, W = 0, x = -1, room = -1, roomX = [], roomW = [], centres = [];
-    function measure() {
-      track.style.transform = "none";
-      W = stage.clientWidth;
-      maxX = Math.max(0, track.scrollWidth - W);
-      gal.style.height = (stage.clientHeight + maxX) + "px";
-      top0 = gal.getBoundingClientRect().top + window.pageYOffset;
-      roomX = rooms.map(function (r) { return r.offsetLeft; });
-      roomW = rooms.map(function (r) { return r.offsetWidth; });
-      var t0 = track.getBoundingClientRect().left;
-      centres = items.map(function (it) { var r = it.getBoundingClientRect(); return r.left - t0 + r.width / 2; });
-      x = -1;
-      frame();
-    }
-    function frame() {
-      var nx = Math.min(maxX, Math.max(0, window.pageYOffset - top0));
-      if (nx === x) return;
-      x = nx;
-      track.style.transform = "translate3d(" + (-x) + "px,0,0)";
-      var mid = x + W / 2, reach = W * 0.42;
-      items.forEach(function (it, i) {
-        var d = Math.abs(centres[i] - mid), lit = d > reach ? 0 : 1 - d / reach;
-        it.style.setProperty("--lit", lit.toFixed(2));
+  let z = 3.2;
+  const zBack = z;
+  series.forEach((s, si) => {
+    const start = z, room = { id: s.id, title: s.title, start, first: buttons.indexOf(s.items[0]) };
+    const green = s.id === "colour", sub = s.title;
+    let len;
+    if (s.id === "alphabet") {
+      const pitch = 0.92;
+      s.items.forEach((b, i) => {
+        const side = i < 13 ? "L" : "R", k = i < 13 ? i : i - 13;
+        hang(b, side, start - 2.1 - (k % 7) * pitch, k < 7 ? 2.02 : 1.16, 0.62, { room: si });
       });
-      buttons.forEach(function (b, i) {
-        var span = Math.max(1, roomW[i] - (i === rooms.length - 1 ? W : 0));
-        var p = Math.min(1, Math.max(0, (x - roomX[i] + (i === rooms.length - 1 ? 0 : W / 2)) / span));
-        b.style.setProperty("--p", p.toFixed(3));
-        var here = mid >= roomX[i] && mid < roomX[i] + roomW[i];
-        if (here) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-        if (here && room !== i) { room = i; window.dispatchEvent(new Event("bagari:paint-header")); }
-      });
+      len = 2.1 + 7 * pitch + 1.2;
+    } else if (s.id === "seasons") {
+      len = 4.6;
+      const xs = [-2.25, -0.75, 0.75, 2.25];
+      s.items.forEach((b, i) => hang(b, "E", xs[i] || 0, 1.62, 0.95, { room: si, zEnd: start - len, label: true, sub }));
+    } else if (s.id === "black-and-white") {
+      const isCat = (b) => /catbird/.test(b.getAttribute("data-full")), isBig = (b) => /think/.test(b.getAttribute("data-full"));
+      const cat = s.items.find(isCat), big = s.items.find(isBig);
+      const rest = s.items.filter((b) => b !== cat && b !== big);
+      const pitch = 1.85, o = { room: si, mat: true, label: true, sub };
+      let zc = start - 3.4;
+      if (cat) { mural(cat, zc, o); zc -= 2.4; }
+      const half = Math.ceil(rest.length / 2 / 2) * 2;     /* half the side pieces before The Big Think */
+      rest.slice(0, half).forEach((b, k) => hang(b, k % 2 ? "R" : "L", zc - Math.floor(k / 2) * pitch, 1.62, 1.0, o));
+      zc -= Math.ceil(half / 2) * pitch + 2.2;
+      if (big) { mural(big, zc, o); zc -= 2.4; }
+      rest.slice(half).forEach((b, k) => hang(b, k % 2 ? "R" : "L", zc - Math.floor(k / 2) * pitch, 1.62, 1.0, o));
+      zc -= Math.ceil((rest.length - half) / 2) * pitch;
+      len = start - zc + 0.6;
+    } else {
+      const bw = s.id === "black-and-white", pitch = bw ? 1.85 : 2.15, size = bw ? 1.0 : 1.08;
+      s.items.forEach((b, k) => hang(b, k % 2 ? "R" : "L", start - 2.5 - Math.floor(k / 2) * pitch, 1.62, size, { room: si, mat: true, green, label: true, sub }));
+      len = 2.5 + Math.ceil(s.items.length / 2) * pitch + 0.6;
     }
-    function go(px, instant) {
-      window.scrollTo({ top: top0 + Math.min(maxX, Math.max(0, px)), behavior: instant ? "auto" : "smooth" });
-    }
-    var ticking = false;
-    window.addEventListener("scroll", function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () { ticking = false; frame(); });
-    }, { passive: true });
-    window.addEventListener("resize", measure);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    window.addEventListener("load", measure);
-    measure();
+    const mat = wallMat(WALLS[s.id] || 0xF1EEE7);
+    const lw = plane(len, HEIGHT, mat); lw.rotation.y = Math.PI / 2; lw.position.set(-HALF, HEIGHT / 2, start - len / 2); scene.add(lw);
+    const rw = plane(len, HEIGHT, mat); rw.rotation.y = -Math.PI / 2; rw.position.set(HALF, HEIGHT / 2, start - len / 2); scene.add(rw);
+    lintel(si === 0 ? start - 1.0 : start, T("Room ", "ᲓᲐᲠᲑᲐᲖᲘ ") + (si + 1) + "  ·  " + s.title + "  ·  " + s.items.length);
+    room.end = start - len;
+    rooms.push(room);
+    z = start - len;
+  });
+  const zEnd = z;
+  const endWall = plane(WALL, HEIGHT, wallMat(WALLS.seasons)); endWall.position.set(0, HEIGHT / 2, zEnd); scene.add(endWall);
+  const backWall = plane(WALL, HEIGHT, wallMat(0xF1EEE7)); backWall.rotation.y = Math.PI; backWall.position.set(0, HEIGHT / 2, zBack); scene.add(backWall);
+  const total = zBack - zEnd;
+  const floor = plane(WALL, total, new THREE.MeshBasicMaterial({ color: 0x2b2f31 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, zBack - total / 2); scene.add(floor);
+  const ceil = plane(WALL, total, new THREE.MeshBasicMaterial({ color: 0xcdc9c0 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, HEIGHT, zBack - total / 2); scene.add(ceil);
+  [-1, 1].forEach((s) => {   /* light tracks along the ceiling */
+    const tr = plane(0.06, total - 0.4, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    tr.rotation.x = Math.PI / 2; tr.position.set(s * (HALF - 1.1), HEIGHT - 0.01, zBack - total / 2); scene.add(tr);
+  });
 
-    /* the arrow keys step from piece to piece while you are in the rooms */
-    var view = document.getElementById("drView");
-    function inside() { var y = window.pageYOffset; return y >= top0 - 2 && y <= top0 + maxX + 2; }
-    window.addEventListener("keydown", function (e) {
-      if (view && view.open) return;
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      if (/input|textarea|select/i.test(e.target.tagName) || !inside()) return;
+  /* ---------- moving about ----------
+     W A S D (or the arrows) walk, Shift runs, dragging looks around; on a phone
+     a see-through joystick walks. The page's scroll is left alone. A drawing
+     clicked is walked to; clicked again, it opens up close. */
+  const stage = box.querySelector(".g3d-stage");
+  const state = { pos: new THREE.Vector3(0, EYE, zBack - 0.8), yaw: 0, pitch: -0.02 };
+  const R = 0.32;                       /* how close you can come to a wall */
+  const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+  function collide(p) {
+    p.x = clampN(p.x, -HALF + 0.5, HALF - 0.5);
+    p.z = clampN(p.z, zEnd + 0.55, zBack - 0.45);
+    blocks.forEach((b) => {
+      const x0 = b.x0 - R, x1 = b.x1 + R, z0 = b.z0 - R, z1 = b.z1 + R;
+      if (p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1) {
+        const dx = Math.min(p.x - x0, x1 - p.x), dz = Math.min(p.z - z0, z1 - p.z);
+        if (dx < dz) p.x = p.x - x0 < x1 - p.x ? x0 : x1; else p.z = p.z - z0 < z1 - p.z ? z0 : z1;
+      }
+    });
+    p.y = EYE; return p;
+  }
+  /* a straight line that would cross a free-standing wall goes round it */
+  function crosses(a, c, b, pad) {
+    const x0 = b.x0 - pad, x1 = b.x1 + pad, z0 = b.z0 - pad, z1 = b.z1 + pad;
+    let t0 = 0, t1 = 1;
+    const dx = c.x - a.x, dz = c.z - a.z;
+    for (const [p, d, lo, hi] of [[a.x, dx, x0, x1], [a.z, dz, z0, z1]]) {
+      if (Math.abs(d) < 1e-9) { if (p <= lo || p >= hi) return false; continue; }
+      let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u];
+      t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 >= t1) return false;
+    }
+    return true;
+  }
+  function route(from, to) {
+    const pts = [from.clone()];
+    let a = from.clone();
+    for (let n = 0; n < 4; n++) {
+      const b = blocks.filter((k) => crosses(a, to, k, R + 0.05))
+        .sort((k, j) => Math.abs((k.z0 + k.z1) / 2 - a.z) - Math.abs((j.z0 + j.z1) / 2 - a.z))[0];
+      if (!b) break;
+      const side = (a.x + to.x) >= 0 ? 1 : -1;
+      const sx = side > 0 ? Math.min(HALF - 0.5, b.x1 + R + 0.25) : Math.max(-HALF + 0.5, b.x0 - R - 0.25);
+      const dir = to.z < a.z ? -1 : 1;           /* walking down the hall is -z */
+      const near = dir < 0 ? b.z1 + R + 0.5 : b.z0 - R - 0.5, far = dir < 0 ? b.z0 - R - 0.5 : b.z1 + R + 0.5;
+      pts.push(new THREE.Vector3(sx, EYE, near), new THREE.Vector3(sx, EYE, far));
+      a = pts[pts.length - 1].clone();
+    }
+    pts.push(to.clone());
+    return pts;
+  }
+  let walk = null, focus = -1, last = -1;
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function walkTo(to, yaw, pitch) {
+    const pts = route(state.pos, collide(to.clone()));
+    const lens = [0];
+    for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const total = lens[lens.length - 1];
+    walk = { pts, lens, total, y0: state.yaw, y1: state.yaw + wrap(yaw - state.yaw), x0: state.pitch, x1: pitch,
+      t0: performance.now(), ms: reduce ? 0 : Math.min(3200, 600 + total * 260) };
+  }
+  let back = null;                      /* where you stood before zooming in */
+  function goPiece(i) {
+    const p = pieces[i];
+    if (!p) return;
+    if (focus < 0 && !back) back = { pos: state.pos.clone(), yaw: state.yaw, pitch: state.pitch };
+    walkTo(p.stand, p.yaw, p.pitch);
+    focus = i; last = i; ui();
+  }
+  const step = (d) => {
+    const at = tour.indexOf(focus >= 0 ? focus : nearest());
+    goPiece(tour[(at + d + tour.length) % tour.length]);
+  };
+  function nearest() {
+    let best = tour[0], bd = 1e9;
+    tour.forEach((i) => { const d = pieces[i].stand.distanceTo(state.pos); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function stepBack() {
+    if (focus < 0) return false;
+    focus = -1;
+    if (back) walkTo(back.pos, back.yaw, back.pitch);
+    back = null; ui();
+    return true;
+  }
+  function openViewer(i) {
+    if (!pieces[i]) return;
+    if (document.pointerLockElement) document.exitPointerLock();   /* the close-up needs the mouse */
+    pieces[i].b.click();
+  }
+
+  /* the keyboard, while the gallery fills the middle of the screen */
+  const keys = new Set();
+  let run = false;
+  const inView = () => { const r = stage.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; };
+  const viewer = document.getElementById("drView");
+  const MOVE = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
+  addEventListener("keydown", (e) => {
+    run = e.shiftKey;
+    if ((viewer && viewer.open) || /input|textarea|select/i.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || !inView()) return;
+    const k = e.key.toLowerCase();
+    if (MOVE.includes(k)) { keys.add(k); walk = null; e.preventDefault(); }
+    if ((k === "enter" || k === "e") && focus >= 0 && !walk) { e.preventDefault(); openViewer(focus); }
+    if (k === "." ) step(1);
+    if (k === ",") step(-1);
+  });
+  addEventListener("keyup", (e) => { run = e.shiftKey; keys.delete(e.key.toLowerCase()); });
+  addEventListener("blur", () => { keys.clear(); run = false; });
+
+  /* the mouse is your head: click into the gallery and moving the mouse looks
+     around (pointer lock), the dot in the middle is what a click acts on, Esc
+     frees the mouse. A finger on a phone still drags to look. */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(e) {
+    if (locked || !e) ndc.set(0, 0);
+    else {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    }
+    ray.setFromCamera(ndc, camera);
+    /* the first solid thing in line: walls hide what is behind them; light pools are not solid */
+    const hits = ray.intersectObjects(scene.children, true);
+    for (const h of hits) if (!(h.object.material && h.object.material.blending === THREE.AdditiveBlending)) return h;
+    return null;
+  }
+  const isArt = (h) => !!h && h.object.userData.index !== undefined;
+  function act(h) {
+    /* zoomed in: anything but that drawing steps you back out */
+    if (focus >= 0 && !isArt(h)) { stepBack(); return; }
+    if (!h || (h.object !== floor && !isArt(h))) return;
+    if (h.object === floor) {
+      const to = new THREE.Vector3(h.point.x, EYE, h.point.z);
+      const dx = to.x - state.pos.x, dz = to.z - state.pos.z;
+      walkTo(to, Math.hypot(dx, dz) > 0.3 ? Math.atan2(-dx, -dz) : state.yaw, locked ? state.pitch : -0.02);
+      focus = -1; ui();
+      return;
+    }
+    const i = h.object.userData.index;
+    if (i === focus && !walk) openViewer(i); else goPiece(i);
+  }
+  const canLock = "requestPointerLock" in canvas && !matchMedia("(pointer: coarse)").matches;
+  let locked = false;
+  const cross = box.querySelector(".g3d-cross");
+  document.addEventListener("pointerlockchange", () => {
+    locked = document.pointerLockElement === canvas;
+    box.classList.toggle("is-locked", locked);
+    if (!locked) keys.clear();
+  });
+  function lock() { if (canLock && !locked) { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } }
+  canvas.addEventListener("mousemove", (e) => {
+    if (!locked || walk) return;           /* an auto-walk turns the head itself */
+    state.yaw -= e.movementX * 0.0022;
+    state.pitch = clampN(state.pitch - e.movementY * 0.0022, -0.75, 0.75);
+  });
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") {
+      if (e.button !== 0) return;
+      if (!locked && canLock) {           /* the first click only takes the mouse; if the browser refuses, it is a plain click */
+        const ev = { clientX: e.clientX, clientY: e.clientY };
+        const refused = () => { box.classList.add("no-lock"); act(pick(ev)); };
+        let p; try { p = canvas.requestPointerLock(); } catch (err) { refused(); return; }
+        if (p && p.catch) p.catch(refused);
+        return;
+      }
+      if (locked) { act(pick()); return; }
+    }
+    drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; });   /* the page took a vertical swipe */
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.moved > 6) {
+      walk = null;
+      state.yaw += dx * 0.006;
+      /* up and down too in full screen, where a vertical swipe no longer scrolls the page */
+      if (box.classList.contains("is-full")) state.pitch = clampN(state.pitch + dy * 0.006, -0.75, 0.75);
+    }
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    const d = drag; drag = null;
+    if (!d || d.moved > 6) return;
+    act(pick(e));
+  });
+
+  /* fullscreen: the gallery alone on the screen; on a computer it takes the mouse too */
+  const fsBtn = box.querySelector(".g3d-fs");
+  /* real full screen where the browser allows it; where it does not (iPhones, or a
+     page inside another), the gallery fills the window instead */
+  const realFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fakeFs = () => box.classList.contains("is-fake-full");
+  const fsOn = () => realFs() || fakeFs();
+  const fsReq = stage.requestFullscreen || stage.webkitRequestFullscreen;
+  function fakeFull(on) {
+    box.classList.toggle("is-fake-full", on);
+    document.documentElement.classList.toggle("g3d-noscroll", on);
+    fsChange();
+  }
+  fsBtn.addEventListener("click", () => {
+    if (fakeFs()) { fakeFull(false); return; }
+    if (realFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (!fsReq) { fakeFull(true); return; }
+    let p;
+    try { p = fsReq.call(stage, { navigationUI: "hide" }); } catch (err) { fakeFull(true); return; }
+    if (p && p.then) p.then(lock, () => fakeFull(true));
+    else setTimeout(() => { if (realFs()) lock(); else fakeFull(true); }, 300);
+  });
+  /* in full screen Chrome and Edge let the page keep Esc (Keyboard Lock): a first
+     tap steps back from a drawing or frees the mouse, the second leaves full screen.
+     Elsewhere the browser keeps Esc to itself. */
+  let armed = false, toastT = 0;
+  const toast = box.querySelector(".g3d-toast");
+  function say(on) { toast.classList.toggle("on", on); clearTimeout(toastT); if (on) toastT = setTimeout(() => toast.classList.remove("on"), 2600); }
+  function onEsc(e) {
+    if (e.key !== "Escape" || !fsOn() || (viewer && viewer.open)) return;
+    e.preventDefault();
+    if (stepBack()) { armed = true; say(true); return; }
+    if (!armed) {
+      if (document.pointerLockElement) document.exitPointerLock();
+      armed = true; say(true); return;
+    }
+    armed = false; say(false);
+    if (fakeFs()) fakeFull(false);
+    else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }
+  addEventListener("keydown", onEsc, true);
+  document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement) { armed = false; say(false); } });
+  const fsChange = () => {
+    const on = !!fsOn();
+    box.classList.toggle("is-full", on); fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    armed = false; say(false);
+    if (navigator.keyboard && navigator.keyboard.lock) {
+      if (realFs()) navigator.keyboard.lock(["Escape"]).catch(() => {}); else navigator.keyboard.unlock();
+    }
+  };
+  document.addEventListener("fullscreenchange", fsChange);
+  document.addEventListener("webkitfullscreenchange", fsChange);
+
+  /* the joystick: see-through, bottom left, on touch screens */
+  const stick = box.querySelector(".g3d-stick"), knob = stick.querySelector("span");
+  const joy = { x: 0, y: 0, id: null };
+  function joyMove(e) {
+    const r = stick.getBoundingClientRect(), rad = r.width / 2;
+    let x = (e.clientX - (r.left + rad)) / rad, y = (e.clientY - (r.top + rad)) / rad;
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    joy.x = x; joy.y = y;
+    knob.style.transform = "translate(" + (x * rad * 0.62) + "px," + (y * rad * 0.62) + "px)";
+  }
+  stick.addEventListener("pointerdown", (e) => { joy.id = e.pointerId; try { stick.setPointerCapture(e.pointerId); } catch (err) {} walk = null; joyMove(e); stick.classList.add("on"); });
+  stick.addEventListener("pointermove", (e) => { if (e.pointerId === joy.id) joyMove(e); });
+  const joyEnd = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ""; stick.classList.remove("on"); };
+  stick.addEventListener("pointerup", joyEnd);
+  stick.addEventListener("pointercancel", joyEnd);
+  if (matchMedia("(pointer: coarse)").matches) box.classList.add("is-touch");
+  addEventListener("touchstart", () => box.classList.add("is-touch"), { once: true, passive: true });
+
+  /* ---------- the controls on screen ---------- */
+  const roomEl = box.querySelector(".g3d-room"), countEl = box.querySelector(".g3d-count");
+  const roomBtns = rooms.map((r, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.innerHTML = r.title + ' <span class="num">' + series[i].items.length + "</span>";
+    b.addEventListener("click", () => goPiece(r.first));
+    box.querySelector(".g3d-rooms").appendChild(b); return b;
+  });
+  /* the series links under the title: bring the gallery up and walk into that room */
+  document.querySelectorAll('.dr-index a[href^="#"]').forEach((a) => {
+    const i = rooms.findIndex((r) => "#" + r.id === a.getAttribute("href"));
+    if (i < 0) return;
+    a.addEventListener("click", (e) => {
       e.preventDefault();
-      var mid = x + W / 2, next = null;
-      if (e.key === "ArrowRight") { for (var i = 0; i < centres.length; i++) if (centres[i] > mid + 8) { next = centres[i]; break; } }
-      else { for (var j = centres.length - 1; j >= 0; j--) if (centres[j] < mid - 8) { next = centres[j]; break; } }
-      if (next !== null) go(next - W / 2);
+      const top = stage.getBoundingClientRect().top + window.pageYOffset - (document.querySelector(".site-header") || { offsetHeight: 0 }).offsetHeight;
+      window.scrollTo({ top, behavior: reduce ? "instant" : "smooth" });
+      goPiece(rooms[i].first);
     });
-    /* a piece reached with Tab is walked to */
-    track.addEventListener("focusin", function (e) {
-      stage.scrollLeft = 0;
-      var it = e.target.closest(".dr-item");
-      if (!it) return;
-      var c = centres[items.indexOf(it)];
-      if (Math.abs(c - (x + W / 2)) > W * 0.3) go(c - W / 2, true);
-    });
-    /* closing the close-up leaves you standing at the piece you last looked at */
-    if (view) view.addEventListener("close", function () {
-      var n = parseInt(document.getElementById("drCount").textContent, 10) - 1;
-      if (!(n >= 0) || !items[n]) return;
-      go(centres[n] - W / 2, true);
-      items[n].focus({ preventScroll: true });
-    });
-    /* the series links at the top go to their room */
-    Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
-      var i = rooms.map(function (r) { return "#" + r.id; }).indexOf(a.getAttribute("href"));
-      if (i < 0) return;
-      a.addEventListener("click", function (e) { e.preventDefault(); go(roomX[i]); });
-    });
-    var start = rooms.map(function (r) { return "#" + r.id; }).indexOf(location.hash);
-    if (start > 0) window.addEventListener("load", function () { go(roomX[start], true); });
-  })();
+  });
+  box.querySelector(".g3d-prev").addEventListener("click", () => step(-1));
+  box.querySelector(".g3d-next").addEventListener("click", () => step(1));
+  const closeBtn = box.querySelector(".g3d-close");
+  closeBtn.addEventListener("click", () => openViewer(focus));
+  let lastRoom = -1, lastFocus = -2;
+  function ui() {
+    let ri = rooms.findIndex((r) => state.pos.z <= r.start && state.pos.z > r.end);
+    if (ri < 0) ri = state.pos.z > rooms[0].start ? 0 : rooms.length - 1;
+    if (ri !== lastRoom) {
+      lastRoom = ri;
+      roomEl.textContent = T("Room ", "ᲓᲐᲠᲑᲐᲖᲘ ") + (ri + 1) + " · " + rooms[ri].title;
+      roomBtns.forEach((b, i) => b.setAttribute("aria-current", i === ri ? "true" : "false"));
+    }
+    if (focus !== lastFocus) {
+      lastFocus = focus;
+      countEl.textContent = focus >= 0 ? (tour.indexOf(focus) + 1) + " / " + tour.length + " · " + pieces[focus].name : "";
+      closeBtn.disabled = focus < 0;
+    }
+  }
+  /* closing the close-up: walk to the piece it ended on */
+  if (viewer) viewer.addEventListener("close", () => {
+    const n = parseInt(document.getElementById("drCount").textContent, 10) - 1;
+    if (n >= 0 && pieces[n] && n !== focus) goPiece(n);
+  });
+
+  /* ---------- the loop ---------- */
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < 700 ? 74 : 60;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  let visible = true, running = false, lastT = performance.now(), frameN = 0;
+  const f = new THREE.Vector3(), rt = new THREE.Vector3(), v = new THREE.Vector3();
+  function loop(now) {
+    running = true;
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (walk) {
+      const t = walk.ms ? Math.min(1, (now - walk.t0) / walk.ms) : 1, k = ease(t);
+      const at = k * walk.total;
+      let i = 1; while (i < walk.lens.length - 1 && walk.lens[i] < at) i++;
+      const seg = walk.lens[i] - walk.lens[i - 1] || 1;
+      state.pos.lerpVectors(walk.pts[i - 1], walk.pts[i], Math.min(1, (at - walk.lens[i - 1]) / seg));
+      state.yaw = walk.y0 + (walk.y1 - walk.y0) * k;
+      state.pitch = walk.x0 + (walk.x1 - walk.x0) * k;
+      if (t >= 1) walk = null;
+    }
+    f.set(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+    rt.set(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+    v.set(0, 0, 0);
+    let speed = 2.3;
+    if (keys.size) {
+      if (keys.has("w") || keys.has("arrowup")) v.add(f);
+      if (keys.has("s") || keys.has("arrowdown")) v.sub(f);
+      if (keys.has("d")) v.add(rt);
+      if (keys.has("a")) v.sub(rt);
+      if (keys.has("arrowleft")) state.yaw += 1.8 * dt;
+      if (keys.has("arrowright")) state.yaw -= 1.8 * dt;
+      if (run) speed *= 2.3;
+    }
+    if (joy.id !== null) {
+      v.addScaledVector(f, -joy.y);
+      state.yaw -= joy.x * 1.7 * dt;
+      if (Math.hypot(joy.x, joy.y) > 0.92) speed *= 1.9;
+    }
+    if (v.lengthSq() > 1e-4) {
+      const m = Math.min(1, v.length());
+      collide(state.pos.addScaledVector(v.normalize(), speed * m * dt));
+      if (focus >= 0) { focus = -1; back = null; }
+    }
+    if (locked && ++frameN % 5 === 0) {
+      const h = pick();
+      cross.classList.toggle("on-art", isArt(h));
+      cross.classList.toggle("on-floor", !!h && h.object === floor);
+    }
+    ui();
+    camera.position.copy(state.pos);
+    camera.rotation.set(state.pitch, state.yaw, 0);
+    renderer.render(scene, camera);
+    if (visible) requestAnimationFrame(loop); else running = false;
+  }
+  new IntersectionObserver((en) => {
+    visible = en[0].isIntersecting;
+    if (visible && !running) { lastT = performance.now(); requestAnimationFrame(loop); }
+  }).observe(stage);
+  window.__g3d = { goPiece, state, pieces, rooms, tour, blocks, keys };   /* test hook */
+  ui();
+  requestAnimationFrame(loop);
 </script>
 <script src="js/main.js?v=202611172300"></script>
 </body>

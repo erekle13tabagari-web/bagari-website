@@ -187,6 +187,14 @@
          it happen. */
       var gone = clamp(-r.top / Math.max(r.height, 1), 0, 1);
       p = clamp(0.78 + gone * 1.2, 0, 1);
+    } else if (el.getAttribute("data-scrub-range") === "section") {
+      /* across its whole section: 0 as the section comes in at the bottom,
+         1 when it has gone by or the page has ended (the contact rosette sits
+         in the last section, so it keeps turning all the way to the bottom) */
+      var sec = el.closest("section") || el.parentNode, sr = sec.getBoundingClientRect();
+      var y = window.scrollY, at = sr.top + y;
+      var from = at - vh, to = Math.min(at + sr.height, document.documentElement.scrollHeight - vh);
+      p = clamp((y - from) / Math.max(1, to - from), 0, 1);
     } else {
       /* everything else: 0 as the top edge enters, 1 once it is a third up */
       p = clamp((vh - r.top) / (vh * 0.75), 0, 1);

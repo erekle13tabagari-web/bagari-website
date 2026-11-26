@@ -460,14 +460,15 @@ html:not(.js) .ink[data-scrub] { clip-path: none; }
 /* the heavy masks attach only near the screen (main.js) */
 .js .ink:not(.is-near) { -webkit-mask-image: none; mask-image: none; visibility: hidden; }
 
-/* the rosette (P2): eight marks in a ring, tone on tone, turned a few degrees by the scroll */
+/* the rosette (P2): eight marks in a ring, tone on tone, turned by the scroll
+   (60 degrees across its section, so the turn is seen) */
 .rosette {
   position: absolute;
   aspect-ratio: 1;
   background: var(--tone);
   -webkit-mask: url("../brand/elements/bagari-rosette.svg") center / contain no-repeat;
   mask: url("../brand/elements/bagari-rosette.svg") center / contain no-repeat;
-  transform: rotate(calc(var(--p, 0.5) * 24deg - 12deg));
+  transform: rotate(calc(var(--p, 0.5) * 60deg - 30deg));
   pointer-events: none;
 }
 

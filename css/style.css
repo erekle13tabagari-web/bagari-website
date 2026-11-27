@@ -958,6 +958,9 @@ html[data-lang="en"] .site-preview-view .l.en,
 html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 /* a recorded site: it plays rather than pans, its top kept in view */
 .site-preview-view .site-video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; background: #16172c; }
+/* on a case page the plate takes the recording's own proportions (3:2), so the whole site shows, uncropped */
+.case-plate-split:has(.site-video) { height: auto; }
+.case-plate-split .site-preview:has(.site-video) { height: auto; aspect-ratio: 3 / 2; }
 @keyframes site-pan {
   0%, 6%    { object-position: 50% 0%; }
   47%, 53%  { object-position: 50% 100%; }

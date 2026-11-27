@@ -956,6 +956,8 @@ html[data-lang="ka"] .client-logo .l.ka { display: block; }
 }
 html[data-lang="en"] .site-preview-view .l.en,
 html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
+/* a recorded site: it plays rather than pans, its top kept in view */
+.site-preview-view .site-video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; background: #16172c; }
 @keyframes site-pan {
   0%, 6%    { object-position: 50% 0%; }
   47%, 53%  { object-position: 50% 100%; }
@@ -1182,7 +1184,6 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .case-steps li { display: grid; gap: var(--s-2); align-content: start; padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .case-steps h3 { font-weight: 700; font-size: var(--t-sub); line-height: 1.2; }
 .case-cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
-.tic { font-size: var(--t-label); font-weight: 700; letter-spacing: 0.16em; color: var(--kicker); }
 
 /* ---------- forms ----------
    Radius 0, no shadows. A field that is active carries the notch. */

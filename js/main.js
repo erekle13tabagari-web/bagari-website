@@ -440,6 +440,19 @@
       Array.prototype.forEach.call(box.querySelectorAll("img[data-src]"), function (img) {
         if (img.getClientRects().length) { img.src = img.getAttribute("data-src"); img.removeAttribute("data-src"); }
       });
+      /* a recorded site (video[data-lazy]): its sources load now, and it plays
+         muted on a loop, unless motion is reduced: then its poster stays */
+      Array.prototype.forEach.call(box.querySelectorAll("video[data-lazy]"), function (v) {
+        v.removeAttribute("data-lazy");
+        Array.prototype.forEach.call(v.querySelectorAll("source[data-src]"), function (s) {
+          s.src = s.getAttribute("data-src"); s.removeAttribute("data-src");
+        });
+        v.muted = true;
+        v.load();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        }
+      });
     }
     var boxes = Array.prototype.filter.call(
       document.querySelectorAll("[data-carousel], .ink, .site-preview, .plate-shot, .plate-site"),

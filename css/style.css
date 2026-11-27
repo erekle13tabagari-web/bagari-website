@@ -933,6 +933,7 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
 html[data-lang="en"] .client-logo .l.en,
 html[data-lang="ka"] .client-logo .l.ka { display: block; }
 .client-logo-corner { place-items: start; padding: clamp(var(--s-4), 6%, var(--s-6)); }
+.client-logo-sm .l { width: min(30%, 9rem); }   /* a stacked logo: the mark over the name */
 .client-logo-corner .l { width: min(44%, 15rem); }
 .plate:has(> .client-logo) > .ink,
 .case-plate-side:has(> .client-logo) .ink { opacity: 0.22; }

@@ -320,11 +320,11 @@ html[data-lang="ka"] .l.ka { display: inline; }
 .prose p + p { margin-top: 1em; }
 .prose a { color: var(--link); }
 
-/* the label bar (E5): a thin rule, the index, and the section's name in both
+/* the label bar (E5): a thin rule and the section's name in both
    scripts. The page's own language leads; the other follows at the right. */
 .labelbar {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: var(--s-3);
   padding-top: 0.75rem;
@@ -337,11 +337,10 @@ html[data-lang="ka"] .l.ka { display: inline; }
   margin-bottom: clamp(var(--s-4), 3vw, var(--s-5));
 }
 .labelbar > [lang="en"] { text-transform: uppercase; }
-.labelbar .lb-n { grid-column: 1; grid-row: 1; }
 html[data-lang="en"] .labelbar > [lang="en"],
-html[data-lang="ka"] .labelbar > [lang="ka"] { grid-column: 2; grid-row: 1; }
+html[data-lang="ka"] .labelbar > [lang="ka"] { grid-column: 1; grid-row: 1; }
 html[data-lang="en"] .labelbar > [lang="ka"],
-html[data-lang="ka"] .labelbar > [lang="en"] { grid-column: 3; grid-row: 1; color: var(--muted); font-weight: 400; }
+html[data-lang="ka"] .labelbar > [lang="en"] { grid-column: 2; grid-row: 1; text-align: right; color: var(--muted); font-weight: 400; }
 
 /* foot cut (E2): the sharp foot of the mark as a bullet */
 .foot-list { display: grid; gap: 0.55em; }

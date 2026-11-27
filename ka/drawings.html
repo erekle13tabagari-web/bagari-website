@@ -340,10 +340,10 @@
   })();
 </script>
 <script type="module">
-  /* TEST: the drawings as a 3D gallery (three.js). Four rooms in a row, the
+  /* The drawings as a 3D gallery (three.js, hosted here in js/vendor). Four rooms in a row, the
      pieces hung on the walls; the grid stays hidden below as the fallback and
      as the source of the close-up viewer. */
-  import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+  import * as THREE from "/js/vendor/three-0.160.0.module.min.js";
 
   const main = document.querySelector(".drawings-page");
   const box = document.getElementById("g3d");

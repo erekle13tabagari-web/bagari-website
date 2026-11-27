@@ -766,7 +766,6 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
   max-width: 50rem;
   padding: calc(var(--header-h) + 14vh) 0 clamp(var(--s-5), 8vh, var(--s-7));
 }
-.hero-eyebrow { color: var(--kicker); margin-bottom: clamp(var(--s-4), 4vh, var(--s-5)); }
 .hero-title { color: var(--text); }
 .hero-lede { max-width: 34rem; margin-top: clamp(var(--s-4), 4vh, var(--s-5)); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: clamp(var(--s-4), 4.5vh, var(--s-5)); }

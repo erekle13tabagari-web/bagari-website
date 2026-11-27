@@ -279,16 +279,26 @@
       art.innerHTML = "";
       art.setAttribute("data-w", w); art.setAttribute("data-h", h);
       art.classList.toggle("is-mask", b.hasAttribute("data-mask"));
+      /* the small version, already loaded for the grid and the gallery, shows at
+         once; the large one takes its place when it has arrived (on a phone a
+         half-megabyte drawing would otherwise leave a blank sheet for seconds) */
+      var thumbEl = b.querySelector(".dr-art"), thumb = thumbEl ? thumbEl.style.getPropertyValue("--art") : "";
+      var full = b.getAttribute("data-full"), mine = at, el;
       if (b.hasAttribute("data-mask")) {
-        var m = document.createElement("span");
-        m.className = "dr-view-mask";
-        m.style.setProperty("--art", "url('" + b.getAttribute("data-full") + "')");
-        art.appendChild(m);
+        el = document.createElement("span");
+        el.className = "dr-view-mask";
+        el.style.setProperty("--art", thumb || "url('" + full + "')");
       } else {
-        var img = new Image();
-        img.src = b.getAttribute("data-full"); img.alt = b.getAttribute("data-name");
-        art.appendChild(img);
+        el = new Image(); el.alt = b.getAttribute("data-name");
+        el.src = (thumb.match(/url\(['"]?([^'")]+)/) || [0, full])[1];
       }
+      art.appendChild(el);
+      var big = new Image();
+      big.onload = function () {
+        if (at !== mine || !el.isConnected) return;
+        if (el.tagName === "IMG") el.src = full; else el.style.setProperty("--art", "url('" + full + "')");
+      };
+      big.src = full;
       document.getElementById("drName").textContent = b.getAttribute("data-name");
       document.getElementById("drSeries").textContent = b.getAttribute(ka ? "data-ka" : "data-en");
       var desc = document.getElementById("drDesc");

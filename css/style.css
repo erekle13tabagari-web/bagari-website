@@ -1133,6 +1133,7 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 html[data-lang="en"] .case-logo .l.en,
 html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .case-logo img { display: block; width: 100%; height: auto; }
+.case-logo-stacked .l { width: min(60%, 15rem); }   /* a stacked logo (mark over name): narrower, about as tall as a wide one's two lines */
 :root[data-theme="dark"] .case-logo .l {
   background: var(--text);
   -webkit-mask: var(--logo) left center / contain no-repeat;

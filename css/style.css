@@ -946,12 +946,14 @@ html[data-lang="ka"] .client-logo .l.ka { display: block; }
   background: #16172c;
 }
 .site-preview { display: flex; flex-direction: column; min-height: 0; margin: 0; background: #16172c; overflow: hidden; text-decoration: none; }
-.site-preview-view { position: relative; flex: 1; min-height: 0; overflow: hidden; height: 100%; }
+/* the view is a size container so the pan can travel exactly the capture's
+   height less its own (100cqh); the capture slides by transform, which the
+   GPU moves without repainting the tall image every frame */
+.site-preview-view { position: relative; flex: 1; min-height: 0; overflow: hidden; height: 100%; container-type: size; }
 .site-preview-view img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0%;
+  height: auto;
+  will-change: transform;
   animation: site-pan 48s ease-in-out infinite;
 }
 html[data-lang="en"] .site-preview-view .l.en,
@@ -962,9 +964,9 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 .case-plate-split:has(.site-video) { height: auto; }
 .case-plate-split .site-preview:has(.site-video) { height: auto; aspect-ratio: 3 / 2; }
 @keyframes site-pan {
-  0%, 6%    { object-position: 50% 0%; }
-  47%, 53%  { object-position: 50% 100%; }
-  94%, 100% { object-position: 50% 0%; }
+  0%, 6%    { transform: translateY(0); }
+  47%, 53%  { transform: translateY(calc(100cqh - 100%)); }
+  94%, 100% { transform: translateY(0); }
 }
 
 /* ---------- home: services ---------- */

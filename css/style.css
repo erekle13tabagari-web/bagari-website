@@ -1577,6 +1577,7 @@ html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/b
 .footer-base a { color: inherit; }
 /* privacy sits at the right of the base line, beside the signature */
 .footer-base .footer-privacy { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4em; text-decoration: none; }
+.footer-base .footer-privacy .l.en { text-transform: uppercase; }
 .footer-base .footer-privacy svg { flex: none; width: 0.875rem; height: 0.875rem; color: var(--kicker); }
 .footer-base .footer-privacy:hover { text-decoration: underline; }
 .site-footer .heart { fill: var(--off-white); animation: none; }

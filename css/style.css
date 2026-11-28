@@ -53,6 +53,13 @@
   --red: #CB3534;          /* the one main action, under 5% of a view */
   --red-hover: #A22A2A;
 
+  /* G1 green glow (brandbook, Colour: Gradients): green rising out of slate,
+     made only from those two. It is the green ground: every green band, the
+     phone menu and the page wipe. The stops ease the blend so it reads as light.
+     On the bands it drifts, as in the brandbook's animated gradient (8 s). */
+  --green-glow-stops: #0E3B33 0%, #103832 20%, #13332F 40%, #162D2B 60%, #1A2627 80%, #1D2124 100%;
+  --green-glow: radial-gradient(ellipse 60% 90% at 50% 20%, var(--green-glow-stops));
+
   /* tints: lines, fills and states, never body text on the page */
   --green-tint: #1A4D43;   /* tone-on-tone pattern on green */
   --green-80: #3E625C;
@@ -216,6 +223,45 @@ html[data-header="slate"] .site-header {
 .ground-paper { --surface: var(--paper); --line: #CFCABE; }
 :root[data-theme="dark"] .ground-paper { --surface: #262A2D; --line: #3A3E41; }
 .ground-green, .ground-slate, .ground-paper { background: var(--surface); color: var(--text); }
+.ground-green { background: var(--slate-black) var(--green-glow); }
+.ground-green { position: relative; isolation: isolate; }
+/* the glow drifts (brandbook, Motion library: animated gradients, green glow,
+   8 s, no grain): a layer behind the band's content whose centre and spread
+   wander in a slow loop. Only with JS and when motion is welcome; otherwise
+   the band keeps the still glow under it. */
+@property --gx { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
+@property --gy { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --gw { syntax: "<percentage>"; inherits: false; initial-value: 60%; }
+@property --gh { syntax: "<percentage>"; inherits: false; initial-value: 90%; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .ground-green::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--slate-black) radial-gradient(ellipse var(--gw) var(--gh) at var(--gx) var(--gy), var(--green-glow-stops));
+    will-change: transform;
+    animation: glow-drift 8s linear infinite;
+  }
+}
+@keyframes glow-drift {
+  0% { --gx: 50.0%; --gy: 20.0%; --gw: 60.0%; --gh: 90.0%; }
+  8.33% { --gx: 57.0%; --gy: 29.5%; --gw: 63.0%; --gh: 94.0%; }
+  16.67% { --gx: 62.1%; --gy: 29.5%; --gw: 65.2%; --gh: 96.9%; }
+  25% { --gx: 64.0%; --gy: 20.0%; --gw: 66.0%; --gh: 98.0%; }
+  33.33% { --gx: 62.1%; --gy: 10.5%; --gw: 65.2%; --gh: 96.9%; }
+  41.67% { --gx: 57.0%; --gy: 10.5%; --gw: 63.0%; --gh: 94.0%; }
+  50% { --gx: 50.0%; --gy: 20.0%; --gw: 60.0%; --gh: 90.0%; }
+  58.33% { --gx: 43.0%; --gy: 29.5%; --gw: 57.0%; --gh: 86.0%; }
+  66.67% { --gx: 37.9%; --gy: 29.5%; --gw: 54.8%; --gh: 83.1%; }
+  75% { --gx: 36.0%; --gy: 20.0%; --gw: 54.0%; --gh: 82.0%; }
+  83.33% { --gx: 37.9%; --gy: 10.5%; --gw: 54.8%; --gh: 83.1%; }
+  91.67% { --gx: 43.0%; --gy: 10.5%; --gw: 57.0%; --gh: 86.0%; }
+  100% { --gx: 50.0%; --gy: 20.0%; --gw: 60.0%; --gh: 90.0%; }
+}
+/* the header bar over a green band: the top slice of the same glow, sized to the screen */
+html[data-header="green"] .site-header::before { background: var(--slate-black) var(--green-glow) center top / 100% 100vh no-repeat; }
 /* the slate edition keeps green bands green, and its own page ground under the header */
 :root[data-theme="dark"][data-header="page"] .site-header { --surface: var(--slate-black); }
 
@@ -319,28 +365,6 @@ html[data-lang="ka"] .l.ka { display: inline; }
 .measure { max-width: 62ch; }
 .prose p + p { margin-top: 1em; }
 .prose a { color: var(--link); }
-
-/* the label bar (E5): a thin rule and the section's name in both
-   scripts. The page's own language leads; the other follows at the right. */
-.labelbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  column-gap: var(--s-3);
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line-strong);
-  color: var(--kicker);
-  font-weight: 700;
-  font-size: var(--t-label);
-  letter-spacing: 0.16em;
-  line-height: 1.3;
-  margin-bottom: clamp(var(--s-4), 3vw, var(--s-5));
-}
-.labelbar > [lang="en"] { text-transform: uppercase; }
-html[data-lang="en"] .labelbar > [lang="en"],
-html[data-lang="ka"] .labelbar > [lang="ka"] { grid-column: 1; grid-row: 1; }
-html[data-lang="en"] .labelbar > [lang="ka"],
-html[data-lang="ka"] .labelbar > [lang="en"] { grid-column: 2; grid-row: 1; text-align: right; color: var(--muted); font-weight: 400; }
 
 /* foot cut (E2): the sharp foot of the mark as a bullet */
 .foot-list { display: grid; gap: 0.55em; }
@@ -460,7 +484,9 @@ html:not(.js) .ink[data-scrub] { clip-path: none; }
 .js .ink:not(.is-near) { -webkit-mask-image: none; mask-image: none; visibility: hidden; }
 
 /* the rosette (P2): eight marks in a ring, tone on tone, turned by the scroll
-   (60 degrees across its section, so the turn is seen) */
+   (60 degrees across its section, so the turn is seen). It also turns slowly
+   on its own, one turn in 90 s: the `rotate` property and `transform` add up
+   around the same centre. */
 .rosette {
   position: absolute;
   aspect-ratio: 1;
@@ -468,8 +494,11 @@ html:not(.js) .ink[data-scrub] { clip-path: none; }
   -webkit-mask: url("../brand/elements/bagari-rosette.svg") center / contain no-repeat;
   mask: url("../brand/elements/bagari-rosette.svg") center / contain no-repeat;
   transform: rotate(calc(var(--p, 0.5) * 60deg - 30deg));
+  animation: rosette-turn 90s linear infinite;
+  will-change: rotate;
   pointer-events: none;
 }
+@keyframes rosette-turn { from { rotate: 0deg; } to { rotate: 360deg; } }
 
 /* ---------- buttons ----------
    Primary green, secondary outline, red only for the one main action per
@@ -505,22 +534,26 @@ html:not(.js) .ink[data-scrub] { clip-path: none; }
 .btn-red { background: var(--cta-bg); color: var(--cta-fg); }
 .btn-red:hover { background: var(--cta-hover-bg); color: var(--cta-hover-fg); }
 
-/* secondary: a 1 px outline that follows the notch, drawn as the button's own
-   ground showing round an inner plate cut with the same V, 1 px further in */
-.btn-ghost { background: var(--text); color: var(--text); }
+/* secondary: a 1 px outline that follows the notch, cut as a frame (the
+   button's edge minus the same shape 1 px further in), so whatever ground the
+   button stands on, a gradient included, shows through it */
+.btn-ghost { background: transparent; color: var(--text); }
 .btn-ghost::before {
   content: "";
   position: absolute;
-  inset: 1px;
+  inset: 0;
   z-index: -1;
-  background: var(--surface);
-  clip-path: polygon(0 0, 100% 0, 100% 100%,
-    calc(var(--nx) + var(--nw) + 0.4px) 100%, calc(var(--nx) - 1px + var(--nw) / 2) calc(100% - var(--nd) - 0.4px),
-    calc(var(--nx) - 2.4px) 100%, 0 100%);
-  transition: background var(--fast) var(--ease);
+  background: var(--text);
+  clip-path: polygon(evenodd,
+    0 0, 100% 0, 100% 100%,
+    calc(var(--nx) + var(--nw)) 100%, calc(var(--nx) + var(--nw) / 2) calc(100% - var(--nd)),
+    var(--nx) 100%, 0 100%, 0 0,
+    1px 1px, 1px calc(100% - 1px),
+    calc(var(--nx) - 1.4px) calc(100% - 1px), calc(var(--nx) + var(--nw) / 2) calc(100% - var(--nd) - 1.4px),
+    calc(var(--nx) + var(--nw) + 1.4px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px);
 }
-.btn-ghost:hover { color: var(--surface); }
-.btn-ghost:hover::before { background: var(--text); }
+.btn-ghost:hover { background: var(--text); color: var(--surface); }
 .btn[disabled] { opacity: 0.55; cursor: wait; }
 
 /* a quiet text link with an arrow: "Case study →" */
@@ -582,9 +615,66 @@ html.scrolled .site-header::before { opacity: 1; }
   transition: background var(--fast) var(--ease);
 }
 
+/* in the header, the mark and name (brandbook, Logo: mark and name): the
+   mark, then BAGARI with STUDIO under it on an English page, ᲑᲐᲒᲐᲠᲘ with
+   ᲡᲢᲣᲓᲘᲝ on a Georgian one (brand/logo/bagari-horizontal-*). The words are
+   drawn --ws times their lockup size so the name reads at header size, and
+   the 0.8 x gap to the mark grows with them. Sizes are in lockup units (--u):
+   the mark is 130.89 x 142.19; the words' own box is --ww x --wh, centred at
+   --wcy as in the lockup. Two layers take their colour from the ground: the
+   mark, which paints itself on, and the words. */
+.site-header .brand {
+  --brand-h: 3.5rem;
+  --ws: 1.6;
+  --u: calc(var(--brand-h) / 142.19);
+  --ww: 130.36; --wh: 45.58; --wcy: 98.94;
+  --words: url("../brand/logo/bagari-horizontal-latin-name.svg");
+  position: relative;
+  width: calc(var(--u) * (130.89 + (19.69 + var(--ww)) * var(--ws)));
+  height: var(--brand-h);
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  overflow: visible;
+}
+html[data-lang="ka"] .site-header .brand {
+  --ww: 129.76; --wh: 45.98; --wcy: 99.14;
+  --words: url("../brand/logo/bagari-horizontal-georgian-name.svg");
+}
+.site-header .brand::before,
+.site-header .brand::after,
+.site-header .brand .brand-l {
+  content: "";
+  position: absolute;
+  transition: background var(--fast) var(--ease);
+}
+.site-header .brand::before {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--u) * 130.89);
+  background: var(--mark);
+  -webkit-mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+  mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+}
+/* the words, and the letter layers main.js lays over them while the logo draws */
+.site-header .brand::after,
+.site-header .brand .brand-l {
+  left: calc(var(--u) * (130.89 + 19.69 * var(--ws)));
+  top: calc(var(--u) * (var(--wcy) - var(--wh) * var(--ws) / 2));
+  width: calc(var(--u) * var(--ww) * var(--ws));
+  height: calc(var(--u) * var(--wh) * var(--ws));
+  background: var(--text);
+  -webkit-mask: var(--words) center / contain no-repeat;
+  mask: var(--words) center / contain no-repeat;
+}
+.site-header .brand .brand-l { display: none; clip-path: inset(var(--t) var(--r) var(--b) var(--l)); }
+
 .header-panel { display: flex; align-items: center; gap: clamp(var(--s-4), 2.4vw, var(--s-5)); }
-/* on wide screens the panel sits on the header's own ground, whatever it is */
-@media (min-width: 961px) {
+/* on wide screens the panel sits on the header's own ground, whatever it is.
+   Below 1180 px the nav moves into the menu: five links, the switches and the
+   call to action need about that much in Georgian. */
+@media (min-width: 1181px) {
   .header-panel {
     --surface: inherit; --text: inherit; --muted: inherit; --line: inherit; --line-strong: inherit;
     --kicker: inherit; --mark: inherit; --link: inherit; --focus: inherit;
@@ -649,12 +739,15 @@ html.scrolled .site-header::before { opacity: 1; }
 /* the Font Finder's own pages still carry a green twin of it */
 .btn-cta.nav-ff { background: var(--primary-bg); color: var(--primary-fg); }
 
-/* the mark paints itself on, once per visit (brandbook, Logo animation): a
-   soft slanted edge sweeps across while the whole mark settles from 112%.
-   Only when motion is welcome: the mask starts with the edge parked off the
-   mark, so under reduced motion this rule would leave the mark invisible. */
+/* the logo draws itself, once per visit (brandbook, Logo animation, 3.3 s):
+   the whole logo settles from 112% and a slight turn while a soft slanted
+   brush edge paints the mark on (0 to 2.2 s); BAGARI then rises letter by
+   letter from behind its line (1.5 to 2.5 s) and STUDIO comes up last (2.6 to
+   3.3 s). Only when motion is welcome: the mask starts with the edge parked
+   off the mark, so under reduced motion these rules would leave it invisible. */
 @media (prefers-reduced-motion: no-preference) {
-.js:not(.drawn) .site-header .brand {
+.js:not(.drawn) .site-header .brand { animation: logo-settle 3.3s var(--ease) both; }
+.js:not(.drawn) .site-header .brand::before {
   -webkit-mask-image: url("../brand/logo/bagari-mark.svg"), linear-gradient(105deg, #000 44%, transparent 56%);
   mask-image: url("../brand/logo/bagari-mark.svg"), linear-gradient(105deg, #000 44%, transparent 56%);
   -webkit-mask-size: contain, 280% 100%;
@@ -665,10 +758,23 @@ html.scrolled .site-header::before { opacity: 1; }
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
-  animation: mark-settle 2.6s var(--ease) both, mark-paint 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.15s both;
+  animation: mark-paint 2.2s cubic-bezier(0.45, 0, 0.25, 1) both;
 }
+.js:not(.drawn) .site-header .brand.has-letters::after { visibility: hidden; }
+.js:not(.drawn) .site-header .brand .brand-l { display: block; animation: letter-rise 500ms var(--ease) calc(1.5s + var(--i) * 100ms) both; }
+.js:not(.drawn) .site-header .brand .brand-l.small { animation: letter-rise 700ms var(--ease) 2.6s both; }
+/* if the letter layers are missing, the words rise together */
+.js:not(.drawn) .site-header .brand:not(.has-letters)::after { animation: words-rise var(--slow) var(--ease) 1.5s both; }
 }
-@keyframes mark-settle { from { transform: scale(1.12) rotate(-5deg); } }
+@keyframes logo-settle { from { transform: scale(1.12) rotate(-5deg); } }
+@keyframes letter-rise {
+  from { transform: translateY(var(--d)); clip-path: inset(var(--t) var(--r) calc(var(--b) + var(--d)) var(--l)); }
+  to   { transform: none; clip-path: inset(var(--t) var(--r) var(--b) var(--l)); }
+}
+@keyframes words-rise {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(12%); }
+  to   { clip-path: inset(0); transform: none; }
+}
 @keyframes mark-paint {
   from { -webkit-mask-position: center, 100% 0; mask-position: center, 100% 0; }
   to   { -webkit-mask-position: center, 0 0;    mask-position: center, 0 0; }
@@ -677,7 +783,9 @@ html.scrolled .site-header::before { opacity: 1; }
 /* the phone menu */
 .menu-toggle { display: none; }
 .menu-close-icon { display: none; }
-@media (max-width: 960px) {
+/* where the header is tight, the gallery link is just ᲒᲐᲚᲔᲠᲔᲐ; the menu and wide screens say it in full */
+@media (min-width: 1181px) and (max-width: 1339px) { .site-nav .nav-long { display: none; } }
+@media (max-width: 1180px) {
   .menu-toggle {
     position: relative;
     z-index: 2;
@@ -709,7 +817,7 @@ html.scrolled .site-header::before { opacity: 1; }
     justify-content: flex-end;
     gap: var(--s-5);
     padding: calc(var(--header-h) + var(--s-5)) var(--margin) var(--s-6);
-    background: var(--surface);
+    background: var(--slate-black) var(--green-glow);
     color: var(--text);
     overflow-y: auto;
   }
@@ -742,6 +850,7 @@ html.wipe-in::after {
   background: var(--green);
   pointer-events: none;
 }
+html.wipe-out::after, html.wipe-in::after { background: var(--slate-black) var(--green-glow); }
 html.wipe-out::after { animation: wipe-cover var(--medium) var(--ease) both; }
 html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both; }
 @keyframes wipe-cover { from { transform: translateY(100%); } to { transform: none; } }
@@ -766,8 +875,7 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
   padding: calc(var(--header-h) + 14vh) 0 clamp(var(--s-5), 8vh, var(--s-7));
 }
 .hero-title { color: var(--text); }
-.hero-lede { max-width: 34rem; margin-top: clamp(var(--s-4), 4vh, var(--s-5)); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: clamp(var(--s-4), 4.5vh, var(--s-5)); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: clamp(var(--s-5), 6vh, var(--s-6)); }
 
 .hero-art {
   grid-area: 1 / 1;
@@ -901,6 +1009,7 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
   aspect-ratio: 5 / 4;
   background: var(--plate-bg, var(--green));
   --plate-fg: var(--off-white);
+  --plate-head: clamp(5.5rem, 8.5vw, 8.5rem);   /* the client's band over a site capture: one height on every card */
 }
 .plate-tall { aspect-ratio: 4 / 5; }
 .plate-wide { aspect-ratio: 21 / 9; }
@@ -930,9 +1039,32 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
 }
 html[data-lang="en"] .client-logo .l.en,
 html[data-lang="ka"] .client-logo .l.ka { display: block; }
-.client-logo-corner { place-items: start; padding: clamp(var(--s-4), 6%, var(--s-6)); }
-.client-logo-corner .l { width: min(44%, 15rem); }
-.client-logo-corner.client-logo-sm .l { width: min(20%, 6rem); }   /* a stacked logo (mark over name): about as tall as a wide one beside it */
+.client-logo-corner { inset: 0 0 auto 0; height: var(--plate-head); place-items: center start; padding: 0 clamp(var(--s-4), 2.8vw, var(--s-6)); }
+/* the band over a site capture: off-white into slate (brandbook, Gradients),
+   left to right. Its ends are exactly the two page grounds, so on the light
+   edition the light end melts into the page and on the slate edition the dark
+   end does. The client's logo sits on the calm light side, in slate, and is
+   sized by height: one height for every logo, a stacked one a little taller.
+   The light holds until just past the logo (its height times its width ratio,
+   --logo-ar) and the blend takes the rest, so no logo ends in the grey. */
+.client-logo-corner {
+  --logo-h: clamp(1.75rem, 3.2vw, 2.875rem);
+  --logo-ar: 6.6;                       /* the widest: Biomi's Georgian logo */
+  --pad: clamp(var(--s-4), 2.8vw, var(--s-6));
+  --calm: max(25%, calc(var(--pad) + var(--logo-h) * var(--logo-ar) + var(--s-3)));
+  --blend: calc(100% - var(--calm));
+  background: linear-gradient(90deg,
+    var(--off-white) var(--calm),
+    #DBD9D3 calc(var(--calm) + var(--blend) * 0.2),
+    #A6A6A2 calc(var(--calm) + var(--blend) * 0.4),
+    #686969 calc(var(--calm) + var(--blend) * 0.6),
+    #333638 calc(var(--calm) + var(--blend) * 0.8),
+    var(--slate-black) 100%);
+}
+.client-logo-corner.client-logo-sm { --logo-ar: 2.27; }   /* MAX Comfort, stacked: 1.15 x 990.9 / 503.7 */
+.client-logo-corner .l { background: var(--slate-black); }
+.client-logo-corner .l { width: auto; max-width: 100%; height: var(--logo-h); }
+.client-logo-corner.client-logo-sm .l { height: calc(var(--logo-h) * 1.15); }   /* a stacked logo (mark over name) */
 .plate:has(> .client-logo) > .ink,
 .case-plate-side:has(> .client-logo) .ink { opacity: 0.22; }
 
@@ -941,7 +1073,7 @@ html[data-lang="ka"] .client-logo .l.ka { display: block; }
 .plate-site {
   position: absolute;
   z-index: 2;
-  inset: 22% 0 0 0;
+  inset: var(--plate-head) 0 0 0;
   overflow: hidden;
   background: #16172c;
 }
@@ -993,7 +1125,6 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 .svc-list a:hover svg, .svc-list a:focus-visible svg { opacity: 1; transform: none; }
 .svc-list a:hover .t { text-decoration: underline; text-decoration-thickness: 1px; }
 .svc-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin-top: clamp(var(--s-5), 5vw, var(--s-6)); }
-.svc-more p { max-width: 44ch; color: var(--muted); }
 
 /* ---------- home: how we work (the four values) ---------- */
 .values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5) var(--col-gap); counter-reset: v; }
@@ -1019,6 +1150,9 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
   z-index: 1;
 }
 .studio-art .ink:not(.ink-fill) { z-index: 2; }
+/* the small heart in the hand, inked: a patch the colour of the lines over the
+   white sliver of fill that showed at the hand's edge (the red round it stays) */
+.studio-art .ink.ink-patch { --art: url("../brand/art/bagari-art-a-heart-in-my-hand-patch.svg"); }
 .studio-heart {
   position: absolute;
   left: 50%;
@@ -1049,12 +1183,13 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 .contact { overflow: clip; isolation: isolate; }
 .contact .rosette { width: min(64rem, 92vw); right: calc(-0.36 * min(64rem, 92vw)); top: 50%; margin-top: calc(-0.5 * min(64rem, 92vw)); z-index: -1; }
 .contact .display { max-width: 12ch; }
-.contact .lede { max-width: 36rem; margin-top: var(--s-5); color: var(--muted); }
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-5); }
 .contact-lines { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-6); padding-top: var(--s-3); border-top: 1px solid var(--line-strong); }
 .contact-lines a { text-decoration: none; font-weight: 700; }
 .contact-lines a:hover { text-decoration: underline; }
-.contact-lines .label { display: block; color: var(--kicker); margin-bottom: var(--s-1); }
+/* each line: its pictogram, then the address (the name is there for screen readers) */
+.contact-lines p { display: flex; align-items: center; gap: var(--s-2); }
+.contact-lines .ci { flex: none; width: 1.25rem; height: 1.25rem; color: var(--kicker); }
 
 /* ---------- inner pages: the head ---------- */
 .page-head { padding: calc(var(--header-h) + clamp(var(--s-6), 10vh, var(--s-7))) var(--gutter) var(--sec); position: relative; overflow: clip; isolation: isolate; }
@@ -1090,6 +1225,10 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 .svc-block-head .picto { color: var(--kicker); }
 .svc-block-head p { color: var(--muted); max-width: 30ch; }
 .svc-items { border-top: 1px solid var(--line-strong); }
+/* rules only between the services of a group: none where one group meets the
+   next (the first group keeps the rule it starts on, under the head) */
+.svc-sec:not(.svc-join) .svc-items { border-top: 0; }
+.svc-item:last-child { border-bottom: 0; }
 .svc-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1249,6 +1388,30 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .start-page .case-head { padding-bottom: var(--s-5); }
 .start-page .case-title { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem); }
 .start-art { display: none; }
+
+/* the typography froggie (brandbook, Typography: the opener): the A for a
+   hat, ბბ for eyes, a red smile, „ for a nose. It stands on the page's own
+   ground: the hat and nose take the text colour (slate, or off-white on the
+   slate edition); the eyes stay green and the smile red in both. */
+.frog { display: block; width: 100%; height: auto; overflow: visible; }
+.frog .hat path, .frog .nose path { fill: var(--text); }
+.frog .eye-l path, .frog .eye-r path { fill: var(--green); }
+.frog .smile path { fill: var(--red); }
+@media (prefers-reduced-motion: no-preference) {
+.frog g{transform-box:fill-box}
+.js .frog .hat{transform-origin:100% 100%;animation:frog-hat 5.2s infinite running}
+.js .frog .face{transform-origin:50% 100%;animation:frog-hop 5.2s infinite running}
+.js .frog .eyes{transform-origin:50% 50%;animation:frog-look 5.2s infinite running}
+.js .frog .eye-l,.js .frog .eye-r{transform-origin:50% 62%;animation:frog-blink 5.2s infinite running}
+.js .frog .smile{transform-origin:50% 100%;animation:frog-smile 5.2s infinite running}
+.js .frog .nose{transform-origin:50% 50%;animation:frog-nose 5.2s infinite running}
+}
+@keyframes frog-hat{0.00%{transform:translateY(0px) rotate(0deg) scale(1,1);animation-timing-function:cubic-bezier(0.16, 1, 0.3, 1)}7.31%{transform:translateY(-78px) rotate(-2deg) scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}16.54%{transform:translateY(0px) rotate(0deg) scale(1.03,1);animation-timing-function:cubic-bezier(0.16, 1, 0.3, 1)}20.77%{transform:translateY(0px) rotate(0deg) scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}50.00%{transform:translateY(0px) rotate(0deg) scale(1,1);animation-timing-function:cubic-bezier(0.16, 1, 0.3, 1)}57.31%{transform:translateY(-34px) rotate(9deg) scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}64.42%{transform:translateY(-34px) rotate(9deg) scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}72.69%{transform:translateY(0px) rotate(0deg) scale(1.025,1);animation-timing-function:cubic-bezier(0.16, 1, 0.3, 1)}76.54%{transform:translateY(0px) rotate(0deg) scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}100.00%{transform:translateY(0px) rotate(0deg) scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}}
+@keyframes frog-hop{0.00%{transform:translateY(0);animation-timing-function:cubic-bezier(0.16, 1, 0.3, 1)}5.77%{transform:translateY(-16px);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}13.85%{transform:translateY(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}100.00%{transform:translateY(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}}
+@keyframes frog-look{0.00%{transform:translateX(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}32.69%{transform:translateX(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}39.42%{transform:translateX(-14px);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}47.12%{transform:translateX(-14px);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}53.85%{transform:translateX(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}100.00%{transform:translateX(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}}
+@keyframes frog-blink{0.00%{transform:scaleY(1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}24.04%{transform:scaleY(1);animation-timing-function:ease-in}25.77%{transform:scaleY(.06);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}28.65%{transform:scaleY(1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}83.65%{transform:scaleY(1);animation-timing-function:ease-in}85.38%{transform:scaleY(.06);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}87.69%{transform:scaleY(1);animation-timing-function:ease-in}89.42%{transform:scaleY(.06);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}92.31%{transform:scaleY(1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}100.00%{transform:scaleY(1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}}
+@keyframes frog-smile{0.00%{transform:scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}50.00%{transform:scale(1,1);animation-timing-function:cubic-bezier(0.16, 1, 0.3, 1)}57.69%{transform:scale(1.04,1.22);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}67.31%{transform:scale(1.04,1.22);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}76.92%{transform:scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}100.00%{transform:scale(1,1);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}}
+@keyframes frog-nose{0.00%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}50.96%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0.16, 1, 0.3, 1)}56.73%{transform:translateY(-22px) rotate(-7deg);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}60.00%{transform:translateY(-22px) rotate(5deg);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}63.46%{transform:translateY(-22px) rotate(-2deg);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}67.31%{transform:translateY(-22px) rotate(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}76.92%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}100.00%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}}
 @media (min-width: 560px) {
   .start-page .field:has(> .check) { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-4); }
   .start-page .field:has(> .check) > .flabel { grid-column: 1 / -1; }
@@ -1262,18 +1425,14 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
     overflow: clip;
     padding: calc(var(--header-h) + var(--s-6)) var(--s-6) var(--s-5) var(--gutter);
   }
-  /* the drawing sits low in the pinned half, stepped back so it never fights the copy */
-  .start-art { display: block; position: absolute; inset: auto 0 0 0; height: 46%; z-index: -1; pointer-events: none; }
-  .start-art .ink { width: 100%; height: 100%; --art: url("../brand/art/bagari-art-racing-thoughts.svg"); --ink-colour: var(--line-strong); -webkit-mask-position: bottom left; mask-position: bottom left; }
+  /* the froggie, under the title in the pinned half: as large as the height allows */
+  .start-art { display: block; margin-top: var(--s-6); width: min(100%, 26rem, 42svh); pointer-events: none; }
   /* (.section.form-section outranks the rule that closes the gap between stacked sections) */
   .start-page .section.form-section { padding: calc(var(--header-h) + var(--s-6)) var(--gutter) var(--s-7) var(--s-6); }
   .start-page .case-head { isolation: isolate; }
 }
 
 /* ---------- drawings page ---------- */
-.drawings-page .dr-index { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-5); }
-.drawings-page .dr-index a { text-decoration: none; font-weight: 700; }
-.drawings-page .dr-index a:hover { color: var(--kicker); text-decoration: underline; }
 .drawings-page .num { color: var(--muted); margin-left: 0.35em; font-size: 0.75em; font-weight: 400; }
 .dr-series { padding: var(--s-6) var(--gutter) 0; }
 .drawings-page .dr-series:last-of-type { padding-bottom: var(--sec); }
@@ -1366,12 +1525,12 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .footer-mark { display: none; }          /* older pages' giant mark: the supercrop now lives in page heads */
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr));
+  grid-template-columns: minmax(0, 7fr) repeat(2, minmax(0, 2fr));
   gap: var(--s-5) var(--col-gap);
   padding-bottom: var(--s-6);
 }
 @media (max-width: 1000px) {
-  .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
@@ -1382,7 +1541,7 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .footer-brand .brand {
   position: relative;
   width: 5.25rem;
-  height: 7.98rem;                     /* the lockup is 161.66 x 245.69 */
+  height: 8.28rem;                     /* the lockup is 161.66 x 254.82 */
   background: none;
   -webkit-mask: none;
   mask: none;
@@ -1398,11 +1557,12 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .footer-brand .brand::before { background: var(--mark); --layer: url("../brand/logo/bagari-lockup-mark.svg"); }
 .footer-brand .brand::after { background: var(--text); --layer: url("../brand/logo/bagari-lockup-latin-name.svg"); }
 html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/bagari-lockup-georgian-name.svg"); }
-.footer-brand p { max-width: 30ch; color: var(--muted); }
 .footer-col { display: grid; gap: var(--s-2); align-content: start; }
 .footer-col h3 { margin-bottom: var(--s-1); color: var(--kicker); }
 .footer-col a { text-decoration: none; overflow-wrap: anywhere; }
 .footer-col a:hover { text-decoration: underline; }
+.footer-col a.fi { display: inline-flex; align-items: center; gap: var(--s-2); justify-self: start; }
+.footer-col a.fi svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--kicker); }
 .footer-base {
   display: flex;
   flex-wrap: wrap;
@@ -1415,6 +1575,10 @@ html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/b
   color: var(--muted);
 }
 .footer-base a { color: inherit; }
+/* privacy sits at the right of the base line, beside the signature */
+.footer-base .footer-privacy { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4em; text-decoration: none; }
+.footer-base .footer-privacy svg { flex: none; width: 0.875rem; height: 0.875rem; color: var(--kicker); }
+.footer-base .footer-privacy:hover { text-decoration: underline; }
 .site-footer .heart { fill: var(--off-white); animation: none; }
 
 /* ---------- back to top ---------- */
@@ -1465,13 +1629,17 @@ html { scrollbar-width: thin; scrollbar-color: var(--green-40) transparent; }
   .js .ink[data-scrub] { clip-path: none; }
   .marquee-track { animation: none; }
   .marquee-lean, .rosette, .supercrop, .plate .ink, .plate-site { transform: none; }
+  .rosette { animation: none; }
   .heart, .studio-heart, .site-preview-view img { animation: none; }
   .js .rv .brush::after, .js .brush.rv::after { transform: none; transition: none; }
-  .js .site-header .brand {
+  .js .site-header .brand, .js .site-header .brand::after { animation: none !important; }
+  .js .site-header .brand::before {
     animation: none !important;
     -webkit-mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
     mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
   }
+  .js .site-header .brand .brand-l { display: none !important; }
+  .js .site-header .brand.has-letters::after { visibility: visible; }
   html.wipe-out::after, html.wipe-in::after { display: none; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

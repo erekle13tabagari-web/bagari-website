@@ -10,17 +10,39 @@
 (function () {
   "use strict";
 
-  /* The header mark paints itself on once (brandbook, Logo animation). When the
+  /* The header logo draws itself once (brandbook, Logo animation). When the
      settle ends, the page drops the sweep from the mask altogether, so no edge
      of the soft brush gradient is left hairlining the mark. */
   document.addEventListener("animationend", function (e) {
-    if (e.animationName === "mark-settle") document.documentElement.classList.add("drawn");
+    if (e.animationName === "logo-settle") document.documentElement.classList.add("drawn");
   });
 
   var root = document.documentElement;
   var reduced = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
+
+  /* BAGARI rises letter by letter, STUDIO last: one layer per letter, each the
+     words' own mask cut to that letter (left and right insets, % of the words'
+     box), the line it rises from (b), how far it rises (d: from wholly under
+     that line), and STUDIO's band (st, sd). Measured from the lockup files. Only while the logo draws. */
+  (function () {
+    var brand = document.querySelector(".site-header .brand");
+    if (!brand || root.classList.contains("drawn") || reduced.matches) return;
+    var cut = root.getAttribute("data-lang") === "ka"
+      ? { b: 38.79, d: 61.21, st: 61.21, sd: 37, cuts: [[0, 84.68], [15.32, 68.78], [31.22, 52.57], [47.43, 36.54], [63.46, 15.15], [84.85, 0]] }
+      : { b: 38.48, d: 61.52, st: 61.52, sd: 37, cuts: [[0, 83.46], [16.54, 63.8], [36.2, 44.22], [55.78, 23.84], [76.16, 5.4], [94.6, 0]] };
+    function layer(cls, l, r, t, b, d, i) {
+      var s = document.createElement("span");
+      s.className = cls;
+      s.setAttribute("aria-hidden", "true");
+      s.style.cssText = "--l:" + l + "%;--r:" + r + "%;--t:" + t + "%;--b:" + b + "%;--d:" + d + "%;--i:" + i;
+      brand.appendChild(s);
+    }
+    cut.cuts.forEach(function (c, i) { layer("brand-l", c[0], c[1], 0, cut.b, cut.d, i); });
+    layer("brand-l small", 0, 0, cut.st, 0, cut.sd, 0);
+    brand.classList.add("has-letters");
+  })();
 
   /* ---------- language ---------- */
   var LANG_KEY = "bagari-lang";

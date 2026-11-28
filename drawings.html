@@ -71,6 +71,7 @@
   </button>
   <div class="header-panel" id="menuPanel">
     <nav class="site-nav nav-left" aria-label="Main">
+      <a href="drawings.html" aria-current="page"><span class="l en">Virtual gallery</span><span class="l ka"><span class="nav-long">ᲕᲘᲠᲢᲣᲐᲚᲣᲠᲘ </span>ᲒᲐᲚᲔᲠᲔᲐ</span></a>
       <a href="index.html#work"><span class="l en">Work</span><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span></a>
       <a href="services.html"><span class="l en">Services</span><span class="l ka">ᲡᲔᲠᲕᲘᲡᲔᲑᲘ</span></a>
       <a href="index.html#studio"><span class="l en">Studio</span><span class="l ka">ᲡᲢᲣᲓᲘᲐ</span></a>
@@ -91,11 +92,7 @@
 
 <main id="main" class="drawings-page">
 
-  <section class="section case-head">
-    <p class="label rv"><a href="index.html#studio" class="case-back"><span class="l en">← Studio</span><span class="l ka">← ᲡᲢᲣᲓᲘᲐ</span></a></p>
-    <h1 class="case-title rv"><span class="l en">Drawings</span><span class="l ka">ᲜᲐᲮᲐᲢᲔᲑᲘ</span></h1>
-    <nav class="dr-index label rv" aria-label="Series"><a href="#alphabet"><span class="l en">Alphabet</span><span class="l ka">ᲐᲜᲑᲐᲜᲘ</span> <span class="num">26</span></a> · <a href="#black-and-white"><span class="l en">Black and white</span><span class="l ka">ᲨᲐᲕ-ᲗᲔᲗᲠᲘ</span> <span class="num">18</span></a> · <a href="#colour"><span class="l en">Colour</span><span class="l ka">ᲤᲔᲠᲐᲓᲘ</span> <span class="num">8</span></a> · <a href="#seasons"><span class="l en">Seasons</span><span class="l ka">ᲡᲔᲖᲝᲜᲔᲑᲘ</span> <span class="num">4</span></a></nav>
-  </section>
+  <h1 class="sr-only"><span class="l en">Virtual gallery</span><span class="l ka">ვირტუალური გალერეა</span></h1>
 
   <div class="g3d" id="g3d" hidden>
    <div class="g3d-stage">
@@ -124,7 +121,7 @@
   </div>
   <style>
     .has-3d .dr-series { display: none; }
-    .g3d { position: relative; margin: var(--s-5) 0 0; background: #1D2124; color: #F1EEE7; }
+    .g3d { position: relative; margin: var(--header-h) 0 0; background: #1D2124; color: #F1EEE7; }   /* straight under the header */
     .g3d-stage { position: relative; height: calc(100svh - var(--header-h)); overflow: hidden; }
     .g3d-stick { position: absolute; left: 20px; bottom: 84px; width: 124px; height: 124px; border-radius: 50%; display: none; place-items: center;
       background: rgba(241,238,231,0.08); border: 1px solid rgba(241,238,231,0.35); touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -230,31 +227,26 @@
   <div class="footer-grid">
     <div class="footer-brand">
       <a class="brand" href="index.html">BAGARI STUDIO</a>
-      <p>
-        <span class="l en">Brands, websites and design, from the first idea to working code. Tbilisi, in Georgian and English.</span>
-        <span class="l ka">ბრენდი, ვებსაიტი და დიზაინი, პირველი იდეიდან მომუშავე კოდამდე. თბილისი, ქართულად და ინგლისურად.</span>
-      </p>
     </div>
     <nav class="footer-col" aria-label="Studio">
       <h3 class="label"><span class="l en">Studio</span><span class="l ka">ᲡᲢᲣᲓᲘᲐ</span></h3>
       <a href="index.html#work"><span class="l en">Work</span><span class="l ka">ნამუშევრები</span></a>
       <a href="services.html"><span class="l en">Services</span><span class="l ka">სერვისები</span></a>
       <a href="index.html#studio"><span class="l en">About</span><span class="l ka">ჩვენ შესახებ</span></a>
-      <a href="drawings.html"><span class="l en">Drawings</span><span class="l ka">ნახატები</span></a>
+      <a href="drawings.html"><span class="l en">Virtual gallery</span><span class="l ka">ვირტუალური გალერეა</span></a>
     </nav>
     <nav class="footer-col" aria-label="Contact">
       <h3 class="label"><span class="l en">Contact</span><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></h3>
       <a href="start.html"><span class="l en">Start a project</span><span class="l ka">პროექტის დაწყება</span></a>
-      <a href="mailto:hello@bagari.studio">hello@bagari.studio</a>
-      <a href="https://instagram.com/13bagarii" target="_blank" rel="noopener">Instagram</a>
-    </nav>
-    <nav class="footer-col" aria-label="Legal">
-      <h3 class="label"><span class="l en">Legal</span><span class="l ka">ᲬᲔᲡᲔᲑᲘ</span></h3>
-      <a href="privacy.html"><span class="l en">Privacy</span><span class="l ka">კონფიდენციალურობა</span></a>
+      <a class="fi" href="mailto:hello@bagari.studio"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-mail"/></svg>hello@bagari.studio</a>
+      <a class="fi" href="https://instagram.com/13bagarii" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-instagram"/></svg>Instagram</a>
+      <a class="fi" href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-linkedin"/></svg>LinkedIn</a>
+      <a class="fi" href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-youtube"/></svg>YouTube</a>
     </nav>
   </div>
   <div class="footer-base">
     <span>© 2026 BAGARI STUDIO<span class="l ka"> · ბაგარი სტუდიო</span></span>
+    <a class="footer-privacy" href="privacy.html"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg#i-lock"/></svg><span class="l en">Privacy</span><span class="l ka">კონფიდენციალურობა</span></a>
     <span class="label">
       <span class="l en">Made with <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
       <span class="l ka">ᲨᲔᲥᲛᲜᲘᲚᲘ <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> ᲘᲗ</span>
@@ -815,10 +807,13 @@
     if (fakeFs()) { fakeFull(false); return; }
     if (realFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
     if (!fsReq) { fakeFull(true); return; }
-    let p;
+    let p, settled = false;
     try { p = fsReq.call(stage, { navigationUI: "hide" }); } catch (err) { fakeFull(true); return; }
-    if (p && p.then) p.then(lock, () => fakeFull(true));
-    else setTimeout(() => { if (realFs()) lock(); else fakeFull(true); }, 300);
+    if (p && p.then) p.then(() => { settled = true; if (realFs()) lock(); }, () => { if (!settled) fakeFull(true); settled = true; });
+    /* some browsers never answer at all (an app's built-in browser leaves the request
+       hanging): if full screen has not come in 0.7 s, fill the window instead. If it
+       comes later after all, fsChange swaps the stand-in for the real thing. */
+    setTimeout(() => { if (!settled && !realFs()) fakeFull(true); settled = true; }, 700);
   });
   /* in full screen Chrome and Edge let the page keep Esc (Keyboard Lock): a first
      tap steps back from a drawing or frees the mouse, the second leaves full screen.
@@ -841,6 +836,7 @@
   addEventListener("keydown", onEsc, true);
   document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement) { armed = false; say(false); } });
   const fsChange = () => {
+    if (realFs() && fakeFs()) { box.classList.remove("is-fake-full"); document.documentElement.classList.remove("g3d-noscroll"); }
     const on = !!fsOn();
     box.classList.toggle("is-full", on); fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
     armed = false; say(false);
@@ -876,17 +872,6 @@
     b.innerHTML = r.title + ' <span class="num">' + series[i].items.length + "</span>";
     b.addEventListener("click", () => goPiece(r.first));
     box.querySelector(".g3d-rooms").appendChild(b); return b;
-  });
-  /* the series links under the title: bring the gallery up and walk into that room */
-  document.querySelectorAll('.dr-index a[href^="#"]').forEach((a) => {
-    const i = rooms.findIndex((r) => "#" + r.id === a.getAttribute("href"));
-    if (i < 0) return;
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      const top = stage.getBoundingClientRect().top + window.pageYOffset - (document.querySelector(".site-header") || { offsetHeight: 0 }).offsetHeight;
-      window.scrollTo({ top, behavior: reduce ? "instant" : "smooth" });
-      goPiece(rooms[i].first);
-    });
   });
   box.querySelector(".g3d-prev").addEventListener("click", () => step(-1));
   box.querySelector(".g3d-next").addEventListener("click", () => step(1));

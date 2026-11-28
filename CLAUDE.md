@@ -74,7 +74,7 @@ only, no italics, no fake bold. Scale tokens: `--t-display`, `--t-h1`,
 (`--s-2` … `--s-7`). Radius 0. Focus ring 2 px.
 
 **Elements in use.** The notch (E7) on every button and active field, the
-label bar (E5) at the top of each section in both scripts, the foot cut (E2)
+foot cut (E2)
 as list bullets, one brush rule (E6) per page, the supercrop (E4) in inner
 page heads, the rosette (P2) on green, 48-unit pictograms. The generated
 ones live in `brand/elements/`.
@@ -96,9 +96,10 @@ to Mkhedruli under `text-transform: uppercase`, so every uppercasing rule
 must exempt Georgian; the stylesheet does it once for `.l.ka` and
 `[lang="ka"]`. Mtavruli for short headings and labels only, never sentences.
 
-**`:lang()` matches everything on the page.** The label bars place their two
-scripts with `[lang="en"]` / `[lang="ka"]` attribute selectors. `:lang(en)`
-also matches every child of an English page, including the index number.
+**`:lang()` matches everything on the page.** Place a pair of scripts with
+`[lang="en"]` / `[lang="ka"]` attribute selectors: `:lang(en)` also matches
+every child of an English page. (The section label bars, E5, are gone from
+the site.)
 
 **Preview over HTTP, never `file://`.** The drawings, the mark and the
 pictograms are CSS masks and SVG sprites, which are blocked over `file://`.

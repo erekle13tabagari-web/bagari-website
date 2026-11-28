@@ -1223,7 +1223,7 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 .svc-block-head { display: grid; align-content: start; gap: var(--s-3); }
 @media (min-width: 901px) { .svc-block-head { position: sticky; top: calc(var(--header-h) + var(--s-4)); } }
 .svc-block-head .picto { color: var(--kicker); }
-.svc-block-head p { color: var(--muted); max-width: 30ch; }
+.svc-block-head .title .l.en { text-transform: uppercase; }   /* the Georgian is typed in Mtavruli */
 .svc-items { border-top: 1px solid var(--line-strong); }
 /* rules only between the services of a group: none where one group meets the
    next (the first group keeps the rule it starts on, under the head) */
@@ -1575,10 +1575,10 @@ html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/b
   color: var(--muted);
 }
 .footer-base a { color: inherit; }
+/* the base line reads as one row of labels: copyright, privacy and the signature alike */
 /* privacy sits at the right of the base line, beside the signature */
-.footer-base .footer-privacy { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4em; text-decoration: none; }
-.footer-base .footer-privacy .l.en { text-transform: uppercase; }
-.footer-base .footer-privacy svg { flex: none; width: 0.875rem; height: 0.875rem; color: var(--kicker); }
+.footer-base .footer-privacy { margin-left: auto; text-decoration: none; }
+.footer-base .footer-privacy svg { display: inline-block; width: 0.8125rem; height: 0.8125rem; margin-right: 0.4em; vertical-align: -0.125em; color: var(--kicker); }
 .footer-base .footer-privacy:hover { text-decoration: underline; }
 .site-footer .heart { fill: var(--off-white); animation: none; }
 

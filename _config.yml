@@ -1,0 +1,8 @@
+# GitHub Pages builds this repo with Jekyll. The working notes and the
+# publish scripts stay in the repo but are not published on bagari.studio.
+exclude:
+  - CLAUDE.md
+  - docs
+  - build-ka.ps1
+  - bump-cache-version.ps1
+  - "Update Website.bat"

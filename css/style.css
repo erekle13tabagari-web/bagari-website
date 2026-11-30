@@ -893,7 +893,7 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
 .hero-art .ink {
   position: absolute;
   inset: 0 0 -7% 0;
-  --art: url("../brand/art/bagari-art-the-look.svg?v=2");
+  --art: url("../brand/art/bagari-art-the-look.svg?v=3");
   -webkit-mask-position: bottom right;
   mask-position: bottom right;
 }

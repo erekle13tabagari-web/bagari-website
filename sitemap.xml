@@ -84,18 +84,4 @@
     <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/start.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/start.html"/>
   </url>
-  <url>
-    <loc>https://bagari.studio/privacy.html</loc>
-    <lastmod>2026-11-27</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/privacy.html"/>
-  </url>
-  <url>
-    <loc>https://bagari.studio/ka/privacy.html</loc>
-    <lastmod>2026-11-27</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://bagari.studio/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://bagari.studio/ka/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://bagari.studio/privacy.html"/>
-  </url>
 </urlset>

@@ -1,4 +1,4 @@
-/* BAGARI — language, surface, menu, and the motion layer.
+/* BAGARI: language, surface, menu, header ground, page change, and the motion layer.
  *
  * The motion layer writes two things and decides nothing else:
  *   --p    on each [data-scrub] element: 0→1 as it crosses the viewport
@@ -10,10 +10,39 @@
 (function () {
   "use strict";
 
+  /* The header logo draws itself once (brandbook, Logo animation). When the
+     settle ends, the page drops the sweep from the mask altogether, so no edge
+     of the soft brush gradient is left hairlining the mark. */
+  document.addEventListener("animationend", function (e) {
+    if (e.animationName === "logo-settle") document.documentElement.classList.add("drawn");
+  });
+
   var root = document.documentElement;
   var reduced = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
+
+  /* BAGARI rises letter by letter, STUDIO last: one layer per letter, each the
+     words' own mask cut to that letter (left and right insets, % of the words'
+     box), the line it rises from (b), how far it rises (d: from wholly under
+     that line), and STUDIO's band (st, sd). Measured from the lockup files. Only while the logo draws. */
+  (function () {
+    var brand = document.querySelector(".site-header .brand");
+    if (!brand || root.classList.contains("drawn") || reduced.matches) return;
+    var cut = root.getAttribute("data-lang") === "ka"
+      ? { b: 38.79, d: 61.21, st: 61.21, sd: 37, cuts: [[0, 84.68], [15.32, 68.78], [31.22, 52.57], [47.43, 36.54], [63.46, 15.15], [84.85, 0]] }
+      : { b: 38.48, d: 61.52, st: 61.52, sd: 37, cuts: [[0, 83.46], [16.54, 63.8], [36.2, 44.22], [55.78, 23.84], [76.16, 5.4], [94.6, 0]] };
+    function layer(cls, l, r, t, b, d, i) {
+      var s = document.createElement("span");
+      s.className = cls;
+      s.setAttribute("aria-hidden", "true");
+      s.style.cssText = "--l:" + l + "%;--r:" + r + "%;--t:" + t + "%;--b:" + b + "%;--d:" + d + "%;--i:" + i;
+      brand.appendChild(s);
+    }
+    cut.cuts.forEach(function (c, i) { layer("brand-l", c[0], c[1], 0, cut.b, cut.d, i); });
+    layer("brand-l small", 0, 0, cut.st, 0, cut.sd, 0);
+    brand.classList.add("has-letters");
+  })();
 
   /* ---------- language ---------- */
   var LANG_KEY = "bagari-lang";
@@ -180,6 +209,14 @@
          it happen. */
       var gone = clamp(-r.top / Math.max(r.height, 1), 0, 1);
       p = clamp(0.78 + gone * 1.2, 0, 1);
+    } else if (el.getAttribute("data-scrub-range") === "section") {
+      /* across its whole section: 0 as the section comes in at the bottom,
+         1 when it has gone by or the page has ended (the contact rosette sits
+         in the last section, so it keeps turning all the way to the bottom) */
+      var sec = el.closest("section") || el.parentNode, sr = sec.getBoundingClientRect();
+      var y = window.scrollY, at = sr.top + y;
+      var from = at - vh, to = Math.min(at + sr.height, document.documentElement.scrollHeight - vh);
+      p = clamp((y - from) / Math.max(1, to - from), 0, 1);
     } else {
       /* everything else: 0 as the top edge enters, 1 once it is a third up */
       p = clamp((vh - r.top) / (vh * 0.75), 0, 1);
@@ -343,35 +380,47 @@
     track.addEventListener("dragstart", function (e) { e.preventDefault(); });
   });
 
-  /* ---------- scrollbar: shown only while the pointer is on it ----------
-   * Chromium reports mouse movement over the page scrollbar to the document,
-   * with clientX past the content width; that is the only hover signal the
-   * strip gives. A held button keeps it shown while the thumb is dragged. */
-  var sbHide = 0;
-  var sbSheet = document.createElement("style");
-  sbSheet.media = "not all";
-  sbSheet.textContent =
-    "::-webkit-scrollbar-track{background:var(--ink)}" +
-    "::-webkit-scrollbar-thumb{background:var(--redprint);border:2px solid var(--ink)}";
-  document.head.appendChild(sbSheet);
-  function showBar(on) {
-    root.classList.toggle("sb-show", on);
-    sbSheet.media = on ? "all" : "not all";
-  }
-  document.addEventListener("mousemove", function (e) {
-    var onBar = e.clientX >= root.clientWidth - 1 && root.scrollHeight > root.clientHeight;
-    if (onBar || (e.buttons && root.classList.contains("sb-show"))) {
-      clearTimeout(sbHide);
-      if (!root.classList.contains("sb-show")) showBar(true);
-    } else if (root.classList.contains("sb-show")) {
-      clearTimeout(sbHide);
-      sbHide = setTimeout(function () { showBar(false); }, 350);
+  /* ---------- the header takes the ground under it ----------
+   * Green over the green bands, slate over the slate ones, the page's own
+   * ground elsewhere. Read on scroll: a handful of rects, no layout writes. */
+  var header = document.querySelector(".site-header");
+  var bands = Array.prototype.slice.call(document.querySelectorAll(".ground-green, .ground-slate"));
+  function paintHeader() {
+    if (!header) return;
+    var y = header.offsetHeight / 2, x = window.innerWidth / 2, g = "page";
+    for (var i = 0; i < bands.length; i++) {
+      var r = bands[i].getBoundingClientRect();
+      /* across too: the drawings gallery hangs its rooms side by side */
+      if (r.top <= y && r.bottom > y && r.left <= x && r.right > x) { g = bands[i].classList.contains("ground-green") ? "green" : "slate"; break; }
     }
-  }, { passive: true });
-  document.addEventListener("mouseleave", function () {
-    clearTimeout(sbHide);
-    sbHide = setTimeout(function () { showBar(false); }, 350);
-  });
+    if (root.getAttribute("data-header") !== g) root.setAttribute("data-header", g);
+  }
+
+  /* ---------- the page change (brandbook, Transitions) ----------
+   * Leaving for another page of this site, green wipes up over this one; the
+   * next page opens under it and the green leaves upward (the head script of
+   * each page sets .wipe-in before first paint). Hash links, new tabs, files,
+   * mail and other sites are left alone, and so is reduced motion. */
+  if (!reduced.matches) {
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      var url;
+      try { url = new URL(a.getAttribute("href"), location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      if (!/(\.html|\/)$/.test(url.pathname)) return;
+      e.preventDefault();
+      try { sessionStorage.setItem("bagari-wipe", "1"); } catch (err) {}
+      root.classList.add("wipe-out");
+      setTimeout(function () { location.href = url.href; }, 520);
+    });
+  }
+  window.addEventListener("pageshow", function () { root.classList.remove("wipe-out"); });
+  if (root.classList.contains("wipe-in")) {
+    setTimeout(function () { root.classList.remove("wipe-in"); }, 760);
+  }
 
   /* ---------- show the back-to-top past the first screen ---------- */
   /* at the end of the page the button would sit on the footer's last line,
@@ -389,8 +438,10 @@
     root.classList.toggle("scrolled", y > 24);
     root.classList.toggle("show-top", y > window.innerHeight);
     liftToTop();
+    paintHeader();
   }
-  window.addEventListener("resize", liftToTop);
+  window.addEventListener("resize", function () { liftToTop(); paintHeader(); });
+  window.addEventListener("bagari:paint-header", paintHeader);   /* the drawings gallery, when it enters a room */
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
@@ -411,9 +462,22 @@
       Array.prototype.forEach.call(box.querySelectorAll("img[data-src]"), function (img) {
         if (img.getClientRects().length) { img.src = img.getAttribute("data-src"); img.removeAttribute("data-src"); }
       });
+      /* a recorded site (video[data-lazy]): its sources load now, and it plays
+         muted on a loop, unless motion is reduced: then its poster stays */
+      Array.prototype.forEach.call(box.querySelectorAll("video[data-lazy]"), function (v) {
+        v.removeAttribute("data-lazy");
+        Array.prototype.forEach.call(v.querySelectorAll("source[data-src]"), function (s) {
+          s.src = s.getAttribute("data-src"); s.removeAttribute("data-src");
+        });
+        v.muted = true;
+        v.load();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        }
+      });
     }
     var boxes = Array.prototype.filter.call(
-      document.querySelectorAll("[data-carousel], .ink, .site-preview, .plate-shot"),
+      document.querySelectorAll("[data-carousel], .ink, .site-preview, .plate-shot, .plate-site"),
       function (el) { return el.hasAttribute("data-carousel") || !el.closest("[data-carousel]"); }
     );
     if (!("IntersectionObserver" in window)) {

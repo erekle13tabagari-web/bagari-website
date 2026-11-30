@@ -1,9 +1,12 @@
 /* BAGARI — "the look": the hero drawing blinks, looks around and follows the pointer.
  *
- * Four files drawn by Erekle on one artboard (brand/art/look-*.svg):
- *   look-rest.svg        brow, nose, lips, the profile line
- *   look-eye-open.svg    the open eye: lids, lashes, hatching, the tear
- *   look-eye-closed.svg  the same eye closed
+ * Four files cut from Erekle's motion drawing (Nov 2026: open, closed, looking
+ * right, the iris alone), all on one artboard (brand/art/look-*.svg):
+ *   look-rest.svg        all the open and closed eye share: brow, nose, lips,
+ *                        the profile line, the fold and its hairs, the lower
+ *                        lid, the tear
+ *   look-eye-open.svg    the open eye's lids and lashes
+ *   look-eye-closed.svg  the closed lid
  *   look-iris.svg        the iris, plus the window the artist cut in the paper
  *                        (#look-open), which clips the iris to the eye opening
  *   look-brow.svg        optional: the brow on its own artboard (with the rest

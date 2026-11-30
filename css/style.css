@@ -1187,7 +1187,9 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 
 /* ---------- contact band ---------- */
 .contact { overflow: clip; isolation: isolate; }
-.contact .rosette { width: min(64rem, 92vw); right: calc(-0.36 * min(64rem, 92vw)); top: 50%; margin-top: calc(-0.5 * min(64rem, 92vw)); z-index: -1; }
+/* the rosette runs off the top and the right edge, but its bottom sits inside
+   the band, so the footer never cuts it */
+.contact .rosette { width: min(64rem, 92vw); right: calc(-0.36 * min(64rem, 92vw)); bottom: var(--s-5); z-index: -1; }
 .contact .display { max-width: 12ch; }
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-5); }
 .contact-lines { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-6); padding-top: var(--s-3); border-top: 1px solid var(--line-strong); }

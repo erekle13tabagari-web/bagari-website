@@ -25,7 +25,7 @@
 
 <link rel="preload" as="font" type="font/woff2" href="/brand/type/helvetica-neue-geo-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/brand/type/helvetica-neue-geo-700.woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=202612011537">
+<link rel="stylesheet" href="/css/style.css?v=202612011622">
 
 <script>
   /* before first paint: the edition, the language, the page change and the logo, once */
@@ -45,6 +45,15 @@
       if (d.getAttribute("data-page-lang") === "en" && (l === "ka" || (!l && (navigator.language || "").toLowerCase().indexOf("ka") === 0))) location.replace("/ka" + (location.pathname === "/" ? "/" : location.pathname) + location.search + location.hash);
     } catch (e) {}
   })();
+</script>
+<script>
+  /* Cloudflare's security check reports back here; the form script at the end
+     shows the help when it fails (defined first: the check may load before it) */
+  window.bagariCheck = { state: "pending" };
+  function tsSet(s) { window.bagariCheck.state = s; if (window.bagariCheck.onchange) window.bagariCheck.onchange(); }
+  function tsOk() { tsSet("ok"); }
+  function tsFail() { tsSet("failed"); }
+  function tsExpired() { tsSet("pending"); }
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -89,6 +98,14 @@
 
   <section class="section form-section">
     <form id="startForm" novalidate>
+
+      <!-- shown only inside Instagram's, Facebook's or TikTok's own browser (script below) -->
+      <div class="form-help" id="inappHelp" hidden>
+        <p>
+          
+          <span class="l ka">ამ გვერდს <b data-app>Instagram</b>-ის ჩაშენებულ ბრაუზერში ხსნით, სადაც ფორმის უსაფრთხოების შემოწმება ხშირად ვერ სრულდება. დაწყებამდე გახსენით გვერდი Safari-ში ან Chrome-ში: დააჭირეთ ზედა მარჯვენა კუთხეში ⋯ ან ⋮ ნიშანს და აირჩიეთ ბრაუზერში გახსნა. ან უბრალოდ მოგვწერეთ: <a href="mailto:hello@bagari.studio">hello@bagari.studio</a>.</span>
+        </p>
+      </div>
 
       <fieldset class="fgroup rv">
         <legend class="label"><span class="l ka">ᲗᲥᲕᲔᲜ</span></legend>
@@ -202,7 +219,15 @@
           <span class="l ka">გამომიგზავნეთ ხანდახან BAGARI-ის სიახლეები და შეთავაზებები. არასავალდებულო.</span>
         </label>
 
-        <div class="cf-turnstile" data-sitekey="0x4AAAAAAFBI1eAS8Nb8IKLS" data-action="start" data-theme="light"></div>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAFBI1eAS8Nb8IKLS" data-action="start" data-theme="light" data-callback="tsOk" data-error-callback="tsFail" data-expired-callback="tsExpired"></div>
+
+        <div class="form-help" id="checkHelp" hidden>
+          <p>
+            
+            <span class="l ka">უსაფრთხოების შემოწმება ვერ შესრულდა, ამიტომ ფორმა ჯერ ვერ გაიგზავნება. სცადეთ თავიდან, ან გახსენით გვერდი სხვა ბრაუზერში. ასევე შეგიძლიათ მოგვწეროთ: <a href="mailto:hello@bagari.studio">hello@bagari.studio</a>.</span>
+          </p>
+          <button class="btn btn-sm btn-ghost" type="button" id="checkRetry"><span class="l ka">ᲨᲔᲛᲝᲬᲛᲔᲑᲐ ᲗᲐᲕᲘᲓᲐᲜ</span></button>
+        </div>
 
         <button class="btn btn-solid form-submit" type="submit" id="submitBtn">
           <span class="l ka">ᲒᲐᲒᲖᲐᲕᲜᲐ</span>
@@ -244,15 +269,15 @@
     </nav>
     <nav class="footer-col" aria-label="Contact">
       <h3 class="label"><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></h3>
-      <a class="fi" href="mailto:hello@bagari.studio"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011537#i-mail"/></svg>hello@<wbr>bagari.studio</a>
-      <a class="fi" href="https://instagram.com/13bagarii" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011537#i-instagram"/></svg>Instagram</a>
-      <a class="fi" href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011537#i-linkedin"/></svg>LinkedIn</a>
-      <a class="fi" href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011537#i-youtube"/></svg>YouTube</a>
+      <a class="fi" href="mailto:hello@bagari.studio"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011622#i-mail"/></svg>hello@<wbr>bagari.studio</a>
+      <a class="fi" href="https://instagram.com/13bagarii" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011622#i-instagram"/></svg>Instagram</a>
+      <a class="fi" href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011622#i-linkedin"/></svg>LinkedIn</a>
+      <a class="fi" href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011622#i-youtube"/></svg>YouTube</a>
     </nav>
   </div>
   <div class="footer-base">
     <span class="label">© 2026 BAGARI STUDIO<span class="l ka"> · ᲑᲐᲒᲐᲠᲘ ᲡᲢᲣᲓᲘᲝ</span></span>
-    <a class="footer-privacy label" href="privacy.html"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011537#i-lock"/></svg><span class="l ka">ᲙᲝᲜᲤᲘᲓᲔᲜᲪᲘᲐᲚᲣᲠᲝᲑᲐ</span></a>
+    <a class="footer-privacy label" href="privacy.html"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612011622#i-lock"/></svg><span class="l ka">ᲙᲝᲜᲤᲘᲓᲔᲜᲪᲘᲐᲚᲣᲠᲝᲑᲐ</span></a>
     <span class="label">
       
       <span class="l ka">ᲨᲔᲥᲛᲜᲘᲚᲘ <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> ᲘᲗ</span>
@@ -264,7 +289,7 @@
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V2.5M3 7.5L8 2.5l5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>
 </a>
 
-<script src="/js/main.js?v=202612011537"></script>
+<script src="/js/main.js?v=202612011622"></script>
 <script>
 (function () {
   "use strict";
@@ -285,6 +310,33 @@
   var err = document.getElementById("formError");
   var done = document.getElementById("formDone");
 
+  /* Instagram's, Facebook's and TikTok's own browsers add their scripts to
+     every page, and the security check often takes that for a bot: say so
+     before anyone starts typing */
+  var ua = navigator.userAgent || "";
+  var app = /Instagram/i.test(ua) ? "Instagram"
+    : /FBAN|FBAV|FB_IAB|FBIOS|FB4A/.test(ua) ? "Facebook"
+    : /musical_ly|TikTok|BytedanceWebview/i.test(ua) ? "TikTok" : "";
+  var inapp = document.getElementById("inappHelp");
+  if (app) {
+    Array.prototype.forEach.call(inapp.querySelectorAll("[data-app]"), function (b) { b.textContent = app; });
+    inapp.hidden = false;
+  }
+
+  /* the check failed: say what to do, instead of a bare error after Send */
+  var help = document.getElementById("checkHelp");
+  function showHelp(on) { help.hidden = !on; }
+  window.bagariCheck.onchange = function () {
+    if (window.bagariCheck.state === "ok") showHelp(false);
+    else if (window.bagariCheck.state === "failed") showHelp(true);
+  };
+  if (window.bagariCheck.state === "failed") showHelp(true);
+  document.getElementById("checkRetry").addEventListener("click", function () {
+    showHelp(false);
+    window.bagariCheck.state = "pending";
+    if (window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }
+  });
+
   function vals(name) {
     return Array.prototype.map.call(
       form.querySelectorAll('[name="' + name + '"]:checked'),
@@ -298,6 +350,11 @@
     if (!form.reportValidity()) return;
 
     var tsEl = form.querySelector('[name="cf-turnstile-response"]');
+    if (!tsEl || !tsEl.value) {
+      showHelp(true);
+      help.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     var payload = {
       name: form.name.value.trim(),
       business: form.business.value.trim(),
@@ -322,11 +379,12 @@
     var restLabel = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<span class="l ka">ᲘᲒᲖᲐᲕᲜᲔᲑᲐ&hellip;</span>';
+    var status = 0;
     fetch("/api/start", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); }).then(function (r) {
+    }).then(function (r) { status = r.status; return r.json(); }).then(function (r) {
       if (r && r.ok) {
         form.querySelectorAll(".fgroup").forEach(function (g) { g.hidden = true; });
         done.hidden = false;
@@ -335,7 +393,8 @@
         throw new Error("send failed");
       }
     }).catch(function () {
-      err.hidden = false;
+      /* 403: the server turned the check's token down (expired, or used once already) */
+      if (status === 403) showHelp(true); else err.hidden = false;
       btn.disabled = false;
       btn.innerHTML = restLabel;
       if (window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }

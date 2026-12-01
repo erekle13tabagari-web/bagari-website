@@ -1444,6 +1444,12 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 :root[data-theme="dark"] .check input { accent-color: var(--green-40); }
 .check.consent { margin-bottom: var(--s-3); }
 .cf-turnstile { margin-bottom: var(--s-4); }
+/* help when the security check fails, and the note for in-app browsers
+   (Instagram, Facebook, TikTok), where it often does */
+.form-help { display: grid; justify-items: start; gap: var(--s-3); margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); }
+.form-help[hidden] { display: none; }
+.form-help a { font-weight: 700; }
+#inappHelp { margin-bottom: var(--s-5); }
 .form-note { margin-top: var(--s-3); color: var(--red); }
 :root[data-theme="dark"] .form-note { color: var(--off-white); }
 .form-done { padding: var(--s-6) 0; }

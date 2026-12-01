@@ -1,4 +1,5 @@
-# Refresh the ?v= tag on css/style.css / js/main.js in every page.
+# Refresh the ?v= tag on css/style.css, js/main.js, js/look.js, the font
+# finder's files and the icon sprite (bagari-pictograms.svg) in every page.
 #
 # GitHub Pages serves these files with no version in the URL, so a returning
 # visitor's browser keeps its cached copy and a change can be live but
@@ -18,6 +19,14 @@ Get-ChildItem -Path $PSScriptRoot -Recurse -Filter *.html |
       $text,
       '((?:css/style\.css|js/main\.js|js/look\.js|font-finder\.css|font-finder\.js))(\?v=[^"]*)?"',
       { param($m) $m.Groups[1].Value + '?v=' + $ver + '"' }
+    )
+    # the icon sprite is linked as bagari-pictograms.svg#i-mail: the stamp goes
+    # before the #. Cloudflare keeps /brand/ files for a week, and stamped
+    # files for a year, so without a fresh stamp a redrawn icon stays old.
+    $new = [regex]::Replace(
+      $new,
+      '(brand/elements/bagari-pictograms\.svg)(\?v=[^"#]*)?(?=["#])',
+      { param($m) $m.Groups[1].Value + '?v=' + $ver }
     )
     if ($new -ne $text) {
       Set-Content -LiteralPath $_.FullName -Value $new -NoNewline -Encoding UTF8

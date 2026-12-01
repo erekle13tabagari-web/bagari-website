@@ -7,8 +7,9 @@ exclude:
   - bump-cache-version.ps1
   - "Update Website.bat"
   # The Font Finder is suspended (Dec 2026, until it returns as Medzebari on
-  # its own domain). Its files were removed from this repo after commit
-  # 12241b35 (copy: bagari-studio/font-finder-site-2026-12-01.zip) and are
+  # its own domain). Its files were removed from this repo and its history
+  # (copies: bagari-studio/font-finder-site-2026-12-01.zip and the mirror
+  # bagari-studio/bagari-website-history-backup-2026-12-01.git) and are
   # git-ignored; these lines keep them unpublished if they ever reappear.
   # A Cloudflare redirect rule sends their old addresses to the homepage.
   - tools

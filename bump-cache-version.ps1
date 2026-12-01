@@ -29,7 +29,9 @@ Get-ChildItem -Path $PSScriptRoot -Recurse -Filter *.html |
       { param($m) $m.Groups[1].Value + '?v=' + $ver }
     )
     if ($new -ne $text) {
-      Set-Content -LiteralPath $_.FullName -Value $new -NoNewline -Encoding UTF8
+      # no byte-order mark: Windows PowerShell's "UTF8" writes one, which
+      # changed the first line of every page
+      [IO.File]::WriteAllText($_.FullName, $new, (New-Object Text.UTF8Encoding $false))
       $changed++
     }
   }

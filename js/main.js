@@ -211,7 +211,7 @@
          arrives nearly complete and the scroll only finishes it; the real
          demonstration of the scroll drawing the ink is the studio drawing
          further down, where the reader is already scrolling and can watch
-         it happen. */
+         it happen (it fades in now, rather than wiping). */
       var gone = clamp(-r.top / Math.max(r.height, 1), 0, 1);
       p = clamp(0.78 + gone * 1.2, 0, 1);
     } else if (el.getAttribute("data-scrub-range") === "section") {

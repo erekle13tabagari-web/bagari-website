@@ -487,8 +487,10 @@ html:not(.js) .wipe > span { transform: none; }
   -webkit-mask: var(--art) center / contain no-repeat;
   mask: var(--art) center / contain no-repeat;
 }
-.js .ink[data-scrub] { clip-path: inset(0 calc(100% - (var(--p, 0) * 100%)) 0 0); }
-html:not(.js) .ink[data-scrub] { clip-path: none; }
+/* the studio drawing fades in with the scroll (it used to wipe in from the
+   left, and the hard edge cutting through the figure read as a glitch);
+   fully there a little before the scrub ends */
+.js .ink[data-scrub] { opacity: calc(var(--p, 0) * 1.25); }
 /* the heavy masks attach only near the screen (main.js) */
 .js .ink:not(.is-near) { -webkit-mask-image: none; mask-image: none; visibility: hidden; }
 
@@ -1793,7 +1795,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--green-40) transparent; }
   html { scroll-behavior: auto; }
   .js .rv, .js .rv.is-in { opacity: 1; transform: none; transition: none; }
   .wipe > span { transform: none !important; transition: none; }
-  .js .ink[data-scrub] { clip-path: none; }
+  .js .ink[data-scrub] { opacity: 1; }
   .marquee-track { animation: none; }
   .marquee-lean, .rosette, .supercrop, .plate .ink, .plate-site { transform: none; }
   .rosette { animation: none; }

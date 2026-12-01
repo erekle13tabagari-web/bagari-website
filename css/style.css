@@ -947,6 +947,12 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
      pulling back 22svh puts the headline just under it, clear of the nose */
   .hero-home .hero-inner { grid-area: 2 / 1; margin-top: calc(var(--s-4) - 22svh); padding: var(--s-4) 0 var(--s-6); }
   .hero-actions .btn { flex: 1 1 auto; }
+  /* here the drawing ends above the buttons instead of at the screen's edge,
+     so it is not trimmed by its box and the lip gets a rounded underside
+     (#look-chin, js/look.js); the still keeps the old trim until it is replaced */
+  .hero-art { overflow: visible; }
+  .hero-art:not(.alive) .ink { clip-path: inset(0 0 6.55% 0); }
+  #look-stage { clip-path: url(#look-chin); }
 }
 
 /* ---------- the marquee: the claims in a loop, the mark between them,
@@ -1678,6 +1684,40 @@ html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/b
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease), opacity var(--fast) var(--ease);
 }
 html.show-top .to-top { display: inline-flex; }
+
+/* ---------- phones, home page: a hint that the page goes on ----------
+   the first screen can end on the marquee, with the next words not yet
+   revealed, so it looks finished. A down arrow in the back-to-top's chip sits
+   at the bottom, nudging, while the next heading is below the screen and
+   until the first scroll (html.hint-off, main.js). */
+.scroll-hint { display: none; }
+@media (max-width: 760px) {
+  .js .scroll-hint {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+    z-index: 59;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -1.375rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    transition: opacity var(--medium) var(--ease), transform var(--medium) var(--ease);
+  }
+  html.hint-off .scroll-hint,
+  html.menu-open .scroll-hint { opacity: 0; transform: translateY(0.75rem); pointer-events: none; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .js .scroll-hint { animation: hint-in var(--slow) var(--ease) 1.2s backwards; }
+  .js .scroll-hint svg { animation: hint-nudge 1.8s var(--ease) 2.1s infinite; }
+}
+@keyframes hint-in { from { opacity: 0; transform: translateY(0.75rem); } }
+@keyframes hint-nudge { 0%, 100% { transform: none; } 40% { transform: translateY(5px); } }
 .to-top.is-parked { opacity: 0; pointer-events: none; }
 .to-top:hover { background: var(--text); color: var(--surface); }
 

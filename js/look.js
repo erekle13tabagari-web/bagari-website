@@ -87,7 +87,13 @@
     clip.setAttribute("id", "look-open");
     defs.appendChild(clip);
 
-    var head = el("g", { id: "look-head" }, svg);
+    /* on a phone the drawing ends above the buttons, not at the edge of the
+       screen, so the lip it is cut through gets a rounded underside there
+       (#look-chin, switched on by the CSS under 760px; drawing units) */
+    var chin = el("clipPath", { id: "look-chin", clipPathUnits: "userSpaceOnUse" }, defs);
+    el("path", { d: "M290 320H1060V1212C1046 1262 990 1287 850 1287H290Z" }, chin);
+    var stage = el("g", { id: "look-stage" }, svg);
+    var head = el("g", { id: "look-head" }, stage);
     var rest = shapesOf(restSrc);
     rest.setAttribute("id", "look-rest");
     head.appendChild(rest);

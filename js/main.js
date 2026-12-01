@@ -446,14 +446,28 @@
     toTop.classList.toggle("is-parked", narrow && lift > 0);
     toTop.style.transform = !narrow && lift > 0 ? "translateY(" + (-lift).toFixed(1) + "px)" : "";
   }
+  /* the home page's scroll hint (phones): only while the next heading is not
+     yet revealed (below the reveals' line, 88% down the screen), so the band
+     it sits in looks empty and it never covers words; gone for good after the
+     first scroll */
+  var hint = document.querySelector(".scroll-hint");
+  var hintNext = hint && document.querySelector(hint.getAttribute("href") + " h2");
+  var hintGone = false;
+  function placeHint() {
+    if (!hint) return;
+    if (window.scrollY > 24) hintGone = true;
+    var nextShows = hintNext && hintNext.getBoundingClientRect().top < window.innerHeight * 0.88;
+    root.classList.toggle("hint-off", hintGone || !!nextShows);
+  }
   function onScroll() {
     var y = window.scrollY;
     root.classList.toggle("scrolled", y > 24);
     root.classList.toggle("show-top", y > window.innerHeight);
     liftToTop();
     paintHeader();
+    placeHint();
   }
-  window.addEventListener("resize", function () { liftToTop(); paintHeader(); });
+  window.addEventListener("resize", function () { liftToTop(); paintHeader(); placeHint(); });
   window.addEventListener("bagari:paint-header", paintHeader);   /* the drawings gallery, when it enters a room */
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();

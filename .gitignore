@@ -14,3 +14,11 @@ Futura 100/
 *.pdf
 /Bagari Logo.svg
 /Bagari Mark.svg
+
+# The Font Finder is suspended and lives outside this public repo (Dec 2026).
+# make_specimens.py in the private repo writes tools/ here when it runs: keep
+# that out of commits until it returns (as Medzebari, on its own domain).
+/tools/
+/ka/tools/
+/work/font-finder.html
+/ka/work/font-finder.html

@@ -6,3 +6,11 @@ exclude:
   - build-ka.ps1
   - bump-cache-version.ps1
   - "Update Website.bat"
+  # The Font Finder is suspended (Dec 2026, until it returns as Medzebari on
+  # its own domain): the tool, its font catalogue and its case page stay in
+  # the repo but are not published. A Cloudflare redirect rule sends their
+  # old addresses to the homepage. Delete these lines to bring it back.
+  - tools
+  - ka/tools
+  - work/font-finder.html
+  - ka/work/font-finder.html

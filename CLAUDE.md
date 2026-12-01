@@ -70,8 +70,16 @@ only, no italics, no fake bold. Scale tokens: `--t-display`, `--t-h1`,
 `--t-h2`, `--t-sub`, `--t-body`, `--t-small`, `--t-label`.
 
 **Grid and spacing.** 12 columns, 1280 content, 24 gutter, 80 margins; phones
-4 columns, 16 margins. Spacing from the 8 · 16 · 24 · 40 · 64 · 104 scale
-(`--s-2` … `--s-7`). Radius 0. Focus ring 2 px.
+4 columns, 16 margins. Spacing from the 8 · 16 · 24 · 40 · 48 · 72 scale
+(`--s-2` … `--s-7`): the brandbook's 64 and 104 were tightened to 48 and 72
+(Erekle's call, November 2026), and the section rhythm `--sec` runs 40 to 64. Focus ring 2 px.
+
+**Round corners, not the brandbook's radius 0.** Erekle's call (November
+2026): every box on the page is rounded. `--r-sm` (8 px) for controls
+(buttons, fields, switches, chips), `--r-lg` for pictures and cards (the
+work plates); the boxed pictograms are rounded in the sprite too.
+Full-bleed grounds (bands, header, gallery stage) stay square. The notch
+stays on buttons and active fields, clear of the corners.
 
 **Elements in use.** The notch (E7) on every button and active field, the
 foot cut (E2)

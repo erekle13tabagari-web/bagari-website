@@ -120,22 +120,24 @@
   --t-small: 0.875rem;                                  /* 14 */
   --t-label: 0.75rem;                                   /* 12, spaced caps */
 
-  /* spacing: the brandbook's 8 · 16 · 24 · 40 · 64 · 104, plus a half step and one large */
+  /* spacing: the brandbook's 8 · 16 · 24 · 40, then tightened (Erekle's call,
+     November 2026: the brandbook's 64 · 104 left the page too airy) to 48 · 72,
+     plus a half step and one large */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 1rem;
   --s-4: 1.5rem;
   --s-5: 2.5rem;
-  --s-6: 4rem;
-  --s-7: 6.5rem;
-  --s-8: 10rem;
+  --s-6: 3rem;
+  --s-7: 4.5rem;
+  --s-8: 7rem;
 
   /* the grid: 12 columns, 1280 content, 24 gutter, 80 margins; phones 4, 16, 16 */
   --max: 80rem;
   --margin: clamp(1rem, 5.6vw, 5rem);
   --col-gap: clamp(1rem, 1.6vw, 1.5rem);
   --gutter: max(var(--margin), calc((100% - var(--max)) / 2));
-  --sec: clamp(4rem, 2.8rem + 4.2vw, 6.5rem);           /* section rhythm: 64 to 104 */
+  --sec: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);           /* section rhythm: 40 to 64 */
 
   /* motion: one curve for everything, quick start, soft landing */
   --fast: 180ms;
@@ -148,6 +150,12 @@
   --nx: 18px;
   --nw: 16px;
   --nd: 9px;
+
+  /* round corners (Erekle's call, over the brandbook's radius 0): every box on
+     the page is rounded. Small for controls (buttons, fields, switches, chips),
+     large for pictures and cards. Full-bleed grounds stay square. */
+  --r-sm: 8px;
+  --r-lg: clamp(0.75rem, 1.2vw, 1.25rem);
 
   --vel: 0;            /* written by JS: scroll velocity, clamped */
   --header-h: 4.5rem;
@@ -300,6 +308,7 @@ ul, ol { padding: 0; list-style: none; }
 .skip {
   position: fixed; top: var(--s-3); left: var(--s-3); z-index: 400;
   padding: var(--s-2) var(--s-3); background: var(--off-white); color: var(--green);
+  border-radius: var(--r-sm);
   transform: translateY(-200%);
 }
 .skip:focus { transform: none; }
@@ -503,7 +512,8 @@ html:not(.js) .ink[data-scrub] { clip-path: none; }
 /* ---------- buttons ----------
    Primary green, secondary outline, red only for the one main action per
    page. Every button and active field carries one notch (E7) on its bottom
-   edge: 16 px wide, 9 px deep, 18 px in from the left. Radius 0. */
+   edge: 16 px wide, 9 px deep, 18 px in from the left. Round corners (--r-sm):
+   the notch sits well clear of them, so the two never meet. */
 .btn, .btn-cta {
   --notch: polygon(0 0, 100% 0, 100% 100%,
     calc(var(--nx) + var(--nw)) 100%, calc(var(--nx) + var(--nw) / 2) calc(100% - var(--nd)),
@@ -515,7 +525,7 @@ html:not(.js) .ink[data-scrub] { clip-path: none; }
   justify-content: center;
   gap: 0.75rem;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--r-sm);
   clip-path: var(--notch);
   text-decoration: none;
   font-weight: 700;
@@ -534,24 +544,32 @@ html:not(.js) .ink[data-scrub] { clip-path: none; }
 .btn-red { background: var(--cta-bg); color: var(--cta-fg); }
 .btn-red:hover { background: var(--cta-hover-bg); color: var(--cta-hover-fg); }
 
-/* secondary: a 1 px outline that follows the notch, cut as a frame (the
-   button's edge minus the same shape 1 px further in), so whatever ground the
-   button stands on, a gradient included, shows through it */
+/* secondary: a 1 px outline that follows the notch, with nothing behind it,
+   so whatever ground the button stands on, a gradient included, shows
+   through. The frame is a rounded border; the button's own notch cut takes
+   the bottom edge away under the notch, and ::after draws the notch's two
+   sides back in, 1 px wide, just inside the cut. */
 .btn-ghost { background: transparent; color: var(--text); }
 .btn-ghost::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
+  border: 1px solid var(--text);
+  border-radius: inherit;
+}
+.btn-ghost::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--nx) - 2px);
+  bottom: 0;
+  width: calc(var(--nw) + 4px);
+  height: calc(var(--nd) + 2px);
   background: var(--text);
-  clip-path: polygon(evenodd,
-    0 0, 100% 0, 100% 100%,
-    calc(var(--nx) + var(--nw)) 100%, calc(var(--nx) + var(--nw) / 2) calc(100% - var(--nd)),
-    var(--nx) 100%, 0 100%, 0 0,
-    1px 1px, 1px calc(100% - 1px),
-    calc(var(--nx) - 1.4px) calc(100% - 1px), calc(var(--nx) + var(--nw) / 2) calc(100% - var(--nd) - 1.4px),
-    calc(var(--nx) + var(--nw) + 1.4px) calc(100% - 1px),
-    calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px);
+  clip-path: polygon(
+    0.6px calc(100% - 1px), 50% 0.6px, calc(100% - 0.6px) calc(100% - 1px),
+    calc(100% - 0.6px) 100%, calc(100% - 2px) 100%, 50% 2px, 2px 100%, 0.6px 100%);
 }
 .btn-ghost:hover { background: var(--text); color: var(--surface); }
 .btn[disabled] { opacity: 0.55; cursor: wait; }
@@ -716,7 +734,7 @@ html[data-lang="ka"] .site-header .brand {
   padding: 0 var(--s-2);
   background: none;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--r-sm);
   cursor: pointer;
   font-weight: 700;
   font-size: var(--t-label);
@@ -798,7 +816,7 @@ html[data-lang="ka"] .site-header .brand {
     padding: 0;
     background: none;
     border: 1px solid var(--line-strong);
-    border-radius: 0;
+    border-radius: var(--r-sm);
     cursor: pointer;
   }
   .menu-open-icon { display: block; }
@@ -924,7 +942,10 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
     margin-top: calc(var(--header-h) + var(--s-2));
     opacity: 0.8;
   }
-  .hero-home .hero-inner { grid-area: 2 / 1; padding: var(--s-4) 0 var(--s-6); }
+  /* the words come up beside the face, into the empty ground under the eye:
+     the eye ends about 44% down the drawing's 42svh box on any phone, so
+     pulling back 22svh puts the headline just under it, clear of the nose */
+  .hero-home .hero-inner { grid-area: 2 / 1; margin-top: calc(var(--s-4) - 22svh); padding: var(--s-4) 0 var(--s-6); }
   .hero-actions .btn { flex: 1 1 auto; }
 }
 
@@ -1006,16 +1027,21 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
 .plate {
   position: relative;
   overflow: clip;
+  border-radius: var(--r-lg);
   aspect-ratio: 5 / 4;
   background: var(--plate-bg, var(--green));
   --plate-fg: var(--off-white);
-  --plate-head: clamp(5.5rem, 8.5vw, 8.5rem);   /* the client's band over a site capture: one height on every card */
+  --plate-head: clamp(4.25rem, 6.25vw, 6.25rem);   /* the client's band over a site capture: one height on every card */
 }
 .plate-tall { aspect-ratio: 4 / 5; }
 .plate-wide { aspect-ratio: 21 / 9; }
 .plate-green, .plate-blue { --plate-bg: var(--green); }
 .plate-slate, .plate-ink, .plate-black { --plate-bg: var(--slate-black); }
 .plate-paper { --plate-bg: var(--paper); --plate-fg: var(--green); }
+/* a client's plate stands on the client's own brand colour (taken from their
+   logo files), with their logo in off-white on it */
+.plate-biomi { --plate-bg: #0249F7; }        /* Biomi blue: the mark in their logo */
+.plate-maxcomfort { --plate-bg: #2B3179; }   /* MAX Comfort indigo: their logo and site header */
 .plate .ink {
   position: absolute;
   inset: clamp(var(--s-4), 4vw, var(--s-6));
@@ -1040,29 +1066,26 @@ html.wipe-in::after { animation: wipe-leave var(--medium) var(--ease) 80ms both;
 html[data-lang="en"] .client-logo .l.en,
 html[data-lang="ka"] .client-logo .l.ka { display: block; }
 .client-logo-corner { inset: 0 0 auto 0; height: var(--plate-head); place-items: center start; padding: 0 clamp(var(--s-4), 2.8vw, var(--s-6)); }
-/* the band over a site capture: off-white into slate (brandbook, Gradients),
-   left to right. Its ends are exactly the two page grounds, so on the light
-   edition the light end melts into the page and on the slate edition the dark
-   end does. The client's logo sits on the calm light side, in slate, and is
-   sized by height: one height for every logo, a stacked one a little taller.
-   The light holds until just past the logo (its height times its width ratio,
-   --logo-ar) and the blend takes the rest, so no logo ends in the grey. */
+/* the band over a site capture: the client's own brand colour (the plate's
+   ground, .plate-biomi / .plate-maxcomfort) under their logo, in off-white,
+   fading out to the right into the page's ground, off-white or slate with the
+   edition, so that end melts into the page. The colour holds until just past
+   the logo (its height times its width ratio, --logo-ar), then fades. The
+   logo is sized by height: one height for every logo, a stacked one a little
+   taller. */
 .client-logo-corner {
   --logo-h: clamp(1.75rem, 3.2vw, 2.875rem);
   --logo-ar: 6.6;                       /* the widest: Biomi's Georgian logo */
   --pad: clamp(var(--s-4), 2.8vw, var(--s-6));
   --calm: max(25%, calc(var(--pad) + var(--logo-h) * var(--logo-ar) + var(--s-3)));
-  --blend: calc(100% - var(--calm));
-  background: linear-gradient(90deg,
-    var(--off-white) var(--calm),
-    #DBD9D3 calc(var(--calm) + var(--blend) * 0.2),
-    #A6A6A2 calc(var(--calm) + var(--blend) * 0.4),
-    #686969 calc(var(--calm) + var(--blend) * 0.6),
-    #333638 calc(var(--calm) + var(--blend) * 0.8),
-    var(--slate-black) 100%);
+  background: linear-gradient(90deg, var(--plate-bg) var(--calm), var(--surface));
+  background: linear-gradient(in oklab 90deg, var(--plate-bg) var(--calm), var(--surface));
 }
 .client-logo-corner.client-logo-sm { --logo-ar: 2.27; }   /* MAX Comfort, stacked: 1.15 x 990.9 / 503.7 */
-.client-logo-corner .l { background: var(--slate-black); }
+/* behind the band the plate has no ground of its own, so the band's round
+   corner on the faded end melts into the page too, with no hairline of the
+   brand colour where the curve is antialiased */
+.plate:has(> .client-logo-corner) { background: linear-gradient(transparent var(--plate-head), var(--plate-bg, var(--green)) 0); }
 .client-logo-corner .l { width: auto; max-width: 100%; height: var(--logo-h); }
 .client-logo-corner.client-logo-sm .l { height: calc(var(--logo-h) * 1.15); }   /* a stacked logo (mark over name) */
 .plate:has(> .client-logo) > .ink,
@@ -1109,7 +1132,6 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 
 /* ---------- home: services ---------- */
 .svc-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--col-gap); }
-@media (max-width: 900px) { .svc-groups { grid-template-columns: minmax(0, 1fr); } }
 .svc-group { display: grid; align-content: start; gap: var(--s-4); }
 .svc-group-head { display: flex; align-items: center; gap: var(--s-3); }
 .svc-group-head .picto { color: var(--kicker); width: 2.5rem; height: 2.5rem; }
@@ -1139,6 +1161,35 @@ html[data-lang="ka"] .site-preview-view .l.ka { display: block; }
 .values li { display: grid; align-content: start; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line-strong); }
 .values h3 { font-weight: 700; font-size: var(--t-sub); line-height: 1.2; }
 .values p { color: var(--muted); }
+
+/* ---------- sideways strips: the service groups and the values ----------
+   Phones and small tablets: one item at a time, swiped sideways. Each takes
+   the full width and snaps to the margin, with a gap of two margins so no edge
+   of its neighbour shows; the strip runs to the screen's edges. Dots under it
+   (main.js) say where you are. Native scrolling, so it swipes like any phone
+   carousel. Kept after both lists' own rules, which it overrides. */
+.swipe-dots { display: none; }
+.svc-groups > .is-clone, .values > .is-clone { display: none; }   /* main.js's copies for the endless loop: strips only */
+@media (max-width: 900px) {
+  .svc-groups > .is-clone, .values > .is-clone { display: grid; }
+  .svc-groups, .values {
+    display: flex;
+    gap: calc(2 * var(--gutter));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .svc-groups::-webkit-scrollbar, .values::-webkit-scrollbar { display: none; }
+  .svc-groups > *, .values > * { flex: 0 0 100%; scroll-snap-align: start; }
+  .swipe-dots { display: flex; justify-content: center; margin-top: var(--s-3); }
+  .swipe-dots button { position: relative; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .swipe-dots button::before { content: ""; position: absolute; inset: 0; margin: auto; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--line-strong); transition: background-color var(--fast) var(--ease); }
+  .swipe-dots button.is-on::before { background: var(--text); }
+}
 
 /* ---------- home: studio ---------- */
 .studio-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6) var(--col-gap); align-items: stretch; }
@@ -1339,7 +1390,7 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .case-cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
 /* ---------- forms ----------
-   Radius 0, no shadows. A field that is active carries the notch. */
+   Round corners (--r-sm), no shadows. A field that is active carries the notch. */
 .form-section { padding: 0 var(--gutter) var(--sec); }
 .fgroup { border: 0; padding: 0; margin: 0 0 var(--s-6); min-width: 0; }
 .fgroup legend { padding: 0; margin-bottom: var(--s-4); color: var(--kicker); }
@@ -1358,7 +1409,7 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--r-sm);
   padding: 0.75rem var(--s-3);
   transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
@@ -1474,9 +1525,9 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
   gap: var(--s-6) var(--s-5);
 }
 .dr-bw .ink.dr-art { background: var(--ink-colour, var(--text)); aspect-ratio: 1422 / 2001; }
-.dr-colour .dr-art { aspect-ratio: 1422 / 2001; object-fit: cover; }
+.dr-colour .dr-art { aspect-ratio: 1422 / 2001; object-fit: cover; border-radius: var(--r-lg); }
 .dr-paper { display: block; }
-:root[data-theme="dark"] .dr-bw .dr-paper { background: #fff; padding: var(--s-3); }
+:root[data-theme="dark"] .dr-bw .dr-paper { background: #fff; padding: var(--s-3); border-radius: var(--r-lg); }
 :root[data-theme="dark"] .dr-bw .ink.dr-art { background: #131512; }
 :root[data-theme="dark"] .dr-view-art.is-mask { background: #fff; }
 :root[data-theme="dark"] .dr-view-mask { background: #131512; }
@@ -1537,12 +1588,15 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
   gap: var(--s-5) var(--col-gap);
   padding-bottom: var(--s-6);
 }
+/* tablets and phones: the lockup and the two columns still side by side, the
+   columns no narrower than their longest word (the email may break after its @),
+   the lockup a little smaller on a phone so the three fit from 360 px up */
 @media (max-width: 1000px) {
+  .footer-grid { grid-template-columns: auto minmax(min-content, 1fr) minmax(min-content, 1fr); }
+}
+@media (max-width: 359px) {
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
-}
-@media (max-width: 560px) {
-  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .footer-brand { display: grid; gap: var(--s-4); align-content: start; }
 /* the lockup in the page's language: mark and name as two layers, each taking its colour from the ground */
@@ -1565,9 +1619,12 @@ html[data-lang="ka"] .case-logo .l.ka { display: block; }
 .footer-brand .brand::before { background: var(--mark); --layer: url("../brand/logo/bagari-lockup-mark.svg"); }
 .footer-brand .brand::after { background: var(--text); --layer: url("../brand/logo/bagari-lockup-latin-name.svg"); }
 html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/bagari-lockup-georgian-name.svg"); }
+@media (max-width: 1000px) {
+  .footer-brand .brand { width: clamp(3.5rem, 17vw, 5.25rem); height: auto; aspect-ratio: 161.66 / 254.82; }
+}
 .footer-col { display: grid; gap: var(--s-2); align-content: start; }
 .footer-col h3 { margin-bottom: var(--s-1); color: var(--kicker); }
-.footer-col a { text-decoration: none; overflow-wrap: anywhere; }
+.footer-col a { text-decoration: none; overflow-wrap: break-word; }
 .footer-col a:hover { text-decoration: underline; }
 .footer-col a.fi { display: inline-flex; align-items: center; gap: var(--s-2); justify-self: start; }
 .footer-col a.fi svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--kicker); }
@@ -1586,8 +1643,21 @@ html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/b
 /* the base line reads as one row of labels: copyright, privacy and the signature alike */
 /* privacy sits at the right of the base line, beside the signature */
 .footer-base .footer-privacy { margin-left: auto; text-decoration: none; }
-.footer-base .footer-privacy svg { display: inline-block; width: 0.8125rem; height: 0.8125rem; margin-right: 0.4em; vertical-align: -0.125em; color: var(--kicker); }
+/* the lock's ink starts 9 of its 48 units in: pulled back by that, so on a
+   phone it lines up on the margin under the copyright */
+.footer-base .footer-privacy svg { display: inline-block; width: 0.8125rem; height: 0.8125rem; margin-left: calc(-0.8125rem * 9 / 48); margin-right: 0.4em; vertical-align: -0.125em; color: var(--kicker); }
 .footer-base .footer-privacy:hover { text-decoration: underline; }
+/* on a phone the footer is compact: smaller links set closer, less room under
+   them, and the base line reads from the left (privacy under the copyright).
+   The back-to-top button steps aside at the very end instead of resting on
+   the contact column (main.js, .is-parked) */
+@media (max-width: 560px) {
+  .footer-grid { padding-bottom: var(--s-5); }
+  .footer-col { gap: var(--s-1); }
+  .footer-col a { font-size: 0.9375rem; line-height: 1.35; }
+  .footer-base { justify-content: flex-start; gap: var(--s-2) var(--s-4); }
+  .footer-base .footer-privacy { margin-left: 0; }
+}
 .site-footer .heart { fill: var(--off-white); animation: none; }
 
 /* ---------- back to top ---------- */
@@ -1604,9 +1674,11 @@ html[data-lang="ka"] .footer-brand .brand::after { --layer: url("../brand/logo/b
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line-strong);
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  border-radius: var(--r-sm);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), opacity var(--fast) var(--ease);
 }
 html.show-top .to-top { display: inline-flex; }
+.to-top.is-parked { opacity: 0; pointer-events: none; }
 .to-top:hover { background: var(--text); color: var(--surface); }
 
 /* ---------- 404 ---------- */
@@ -1620,7 +1692,6 @@ html.show-top .to-top { display: inline-flex; }
   :root { --header-h: 4.25rem; }
   .btn { width: 100%; }
   .contact-actions .btn, .cta-band .actions .btn, .lost .actions .btn { width: 100%; }
-  .svc-list a { grid-template-columns: 2rem minmax(0, 1fr) auto; }
   .page-head .display, .case-title { font-size: clamp(2.5rem, 1.2rem + 7vw, 3.5rem); }
 }
 
@@ -1629,6 +1700,53 @@ html { scrollbar-width: thin; scrollbar-color: var(--green-40) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--green-40); border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+
+/* With a mouse, the page's own scrollbar is replaced by one main.js lays over
+   the right edge: it takes no width, so the page runs to the edge, and it
+   shows only while the pointer is on it (or holds the thumb). A faint track
+   and a thin, round-ended thumb (Erekle's call: the one rounded thing on the
+   site) in the kicker colour of the ground under it, the text colour when
+   held. Touch screens and pages without JS keep the native bar. */
+.scrollbar { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html.js { scrollbar-width: none; }
+  html.js::-webkit-scrollbar { display: none; }
+  .js .scrollbar {
+    --bar: var(--kicker);
+    --bar-hot: var(--text);
+    display: block;
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 16px;
+    z-index: 90;
+    opacity: 0;
+    transition: opacity 400ms var(--ease) 500ms;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .js .scrollbar[hidden], html.g3d-noscroll .scrollbar, html.menu-open .scrollbar { display: none; }
+  .js .scrollbar[data-ground="band"] { --bar: var(--green-40); --bar-hot: var(--off-white); }
+  .js .scrollbar:hover, .js .scrollbar.is-dragging { opacity: 1; transition-duration: 160ms; transition-delay: 0s; }
+  .scrollbar::before {
+    content: "";
+    position: absolute;
+    top: 4px; bottom: 4px; right: 5px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--bar);
+    opacity: 0.3;
+  }
+  .scrollbar-thumb {
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--bar);
+    transition: background-color 160ms var(--ease);
+  }
+  .scrollbar-thumb:hover, .scrollbar.is-dragging .scrollbar-thumb { background: var(--bar-hot); }
+}
 
 /* ---------- reduced motion: everything is simply there ---------- */
 @media (prefers-reduced-motion: reduce) {

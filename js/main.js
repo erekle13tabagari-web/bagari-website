@@ -4,7 +4,9 @@
  *   --p    on each [data-scrub] element: 0→1 as it crosses the viewport
  *   --vel  on :root: scroll velocity, normalised to roughly -1…1
  * CSS decides what those mean. Nothing here hijacks the scroll: native
- * scrolling, the keyboard, the scrollbar and assistive tech are untouched.
+ * scrolling, the keyboard and assistive tech are untouched. (With a mouse the
+ * page's scrollbar is drawn here, further down, but it only reads the scroll
+ * and calls scrollTo when dragged or clicked.)
  */
 
 (function () {
@@ -176,8 +178,11 @@
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
-        seen.unobserve(entry.target);
+        /* the items of a sideways strip arrive together, not as each is swiped in */
+        var p = entry.target.parentNode;
+        var strip = p && p.matches && p.matches(".svc-groups, .values") ? p : null;
+        var all = strip ? Array.prototype.slice.call(strip.children) : [entry.target];
+        all.forEach(function (el) { el.classList.add("is-in"); seen.unobserve(el); });
       });
     }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
     Array.prototype.forEach.call(revealables, function (el) { seen.observe(el); });
@@ -382,12 +387,16 @@
 
   /* ---------- the header takes the ground under it ----------
    * Green over the green bands, slate over the slate ones, the page's own
-   * ground elsewhere. Read on scroll: a handful of rects, no layout writes. */
+   * ground elsewhere. Read on scroll: a handful of rects, no layout writes.
+   * The ground is read on the line just under the header's bottom edge: the
+   * header is opaque, so what shows is what meets that edge, and a band that
+   * starts right there (the contact band at the end of a page) turns it green.
+   * 1px under, as sections sit on fractions of a pixel (72.3 under a 72 header). */
   var header = document.querySelector(".site-header");
   var bands = Array.prototype.slice.call(document.querySelectorAll(".ground-green, .ground-slate"));
   function paintHeader() {
     if (!header) return;
-    var y = header.offsetHeight / 2, x = window.innerWidth / 2, g = "page";
+    var y = header.offsetHeight + 1, x = window.innerWidth / 2, g = "page";
     for (var i = 0; i < bands.length; i++) {
       var r = bands[i].getBoundingClientRect();
       /* across too: the drawings gallery hangs its rooms side by side */
@@ -431,7 +440,11 @@
     var gap = 16;
     var buttonBottom = window.innerHeight - (parseFloat(getComputedStyle(toTop).bottom) || 0);
     var lift = buttonBottom - (footerBase.getBoundingClientRect().top - gap);
-    toTop.style.transform = lift > 0 ? "translateY(" + (-lift).toFixed(1) + "px)" : "";
+    /* on a phone the footer's contact column runs to the right edge, just
+       where the button would rise to: there it steps aside at the end instead */
+    var narrow = window.innerWidth <= 560;
+    toTop.classList.toggle("is-parked", narrow && lift > 0);
+    toTop.style.transform = !narrow && lift > 0 ? "translateY(" + (-lift).toFixed(1) + "px)" : "";
   }
   function onScroll() {
     var y = window.scrollY;
@@ -444,6 +457,168 @@
   window.addEventListener("bagari:paint-header", paintHeader);   /* the drawings gallery, when it enters a room */
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  /* ---------- the scrollbar: there only while the pointer is on it ----------
+   * With a mouse, CSS hides the page's own bar and this one lies over the
+   * right edge. It reads the scroll and, when dragged or clicked, calls
+   * scrollTo; the wheel, the keyboard and touch never pass through it.
+   * Phones and tablets keep their own. */
+  (function () {
+    var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!fine || !fine.matches) return;
+    var bar = document.createElement("div");
+    var thumb = document.createElement("span");
+    bar.className = "scrollbar";
+    bar.setAttribute("aria-hidden", "true");
+    thumb.className = "scrollbar-thumb";
+    bar.appendChild(thumb);
+    document.body.appendChild(bar);
+
+    var vh = 0, max = 0, h = 0, room = 0;
+    function measure() {
+      vh = window.innerHeight;
+      max = Math.max(0, root.scrollHeight - vh);
+      h = Math.max(48, Math.round((vh - 8) * vh / (vh + max)));
+      room = vh - 8 - h;   /* the thumb runs 4px clear of the top and bottom */
+      bar.hidden = max < 2;
+      thumb.style.height = h + "px";
+    }
+    function place() {
+      if (bar.hidden) return;
+      var y = Math.min(room, Math.max(0, max ? window.scrollY / max * room : 0));
+      thumb.style.transform = "translateY(" + y.toFixed(1) + "px)";
+      /* its colour comes from the ground under the thumb's middle */
+      var cy = y + h / 2, cx = window.innerWidth - 8, g = "page";
+      for (var i = 0; i < bands.length; i++) {
+        var r = bands[i].getBoundingClientRect();
+        if (r.top <= cy && r.bottom > cy && r.left <= cx && r.right > cx) { g = "band"; break; }
+      }
+      if (bar.getAttribute("data-ground") !== g) bar.setAttribute("data-ground", g);
+    }
+    var queued = false;
+    function update() { queued = false; measure(); place(); }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+
+    /* drag the thumb: the page follows the pointer, at once */
+    var drag = null;
+    thumb.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      drag = { id: e.pointerId, y: e.clientY, top: window.scrollY };
+      thumb.setPointerCapture(e.pointerId);
+      bar.classList.add("is-dragging");
+    });
+    thumb.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id || room <= 0) return;
+      window.scrollTo({ top: drag.top + (e.clientY - drag.y) * max / room, behavior: "instant" });
+    });
+    function drop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      bar.classList.remove("is-dragging");
+    }
+    thumb.addEventListener("pointerup", drop);
+    thumb.addEventListener("pointercancel", drop);
+    thumb.addEventListener("lostpointercapture", drop);
+
+    /* click the track: a screen up or down, towards the click */
+    bar.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || e.target === thumb) return;
+      e.preventDefault();
+      var dir = e.clientY < thumb.getBoundingClientRect().top ? -1 : 1;
+      window.scrollBy({ top: dir * vh * 0.875, behavior: reduced.matches ? "auto" : "smooth" });
+    });
+
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", queue);
+    window.addEventListener("load", queue);
+    window.addEventListener("bagari:paint-header", place);
+    if (window.ResizeObserver) new ResizeObserver(queue).observe(document.body);
+    update();
+  })();
+
+  /* ---------- sideways strips on a phone: endless, one dot per item ----------
+   * CSS turns the service groups and the values into strips swiped sideways
+   * (900px and under) and shows the dots and the copies below only there.
+   * The strip runs on without end: a copy of the last item waits before the
+   * first and a copy of the first after the last, and when a swipe comes to
+   * rest on a copy the strip steps, unseen, to the item it copies. The copies
+   * are hidden from assistive tech and the keyboard. The dot of the item at
+   * the margin is lit; a tap on a dot brings its item in. The strip itself is
+   * native scrolling. */
+  Array.prototype.forEach.call(document.querySelectorAll(".svc-groups, .values"), function (strip) {
+    var items = Array.prototype.slice.call(strip.children);
+    var n = items.length;
+    if (n < 2) return;
+    function copy(el) {
+      var c = el.cloneNode(true);
+      c.classList.add("is-clone");
+      c.setAttribute("aria-hidden", "true");
+      c.inert = true;
+      c.removeAttribute("id");
+      Array.prototype.forEach.call(c.querySelectorAll("[id]"), function (e) { e.removeAttribute("id"); });
+      return c;
+    }
+    strip.insertBefore(copy(items[n - 1]), items[0]);
+    strip.appendChild(copy(items[0]));
+    var all = Array.prototype.slice.call(strip.children);      /* copy of the last, the items, copy of the first */
+
+    function on() { return getComputedStyle(strip).display === "flex"; }
+    function pad() { return parseFloat(getComputedStyle(strip).paddingLeft) || 0; }
+    function at(k) { return strip.scrollLeft + all[k].getBoundingClientRect().left - strip.getBoundingClientRect().left - pad(); }
+    function go(k, smooth) { strip.scrollTo({ left: at(k), behavior: smooth && !reduced.matches ? "smooth" : "auto" }); }
+    function current() {
+      var edge = strip.getBoundingClientRect().left + pad(), best = 1, d = Infinity;
+      all.forEach(function (el, k) {
+        var x = Math.abs(el.getBoundingClientRect().left - edge);
+        if (x < d) { d = x; best = k; }
+      });
+      return best;
+    }
+
+    var dots = document.createElement("div");
+    dots.className = "swipe-dots";
+    items.forEach(function (el, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.tabIndex = -1;                 /* a pointer aid: the items themselves are all in the reading order */
+      b.setAttribute("aria-hidden", "true");
+      b.addEventListener("click", function () { go(i + 1, true); });
+      dots.appendChild(b);
+    });
+    strip.parentNode.insertBefore(dots, strip.nextSibling);
+    function light() {
+      var real = (current() - 1 + n) % n;
+      Array.prototype.forEach.call(dots.children, function (b, i) { b.classList.toggle("is-on", i === real); });
+    }
+
+    /* at rest on a copy: step to the item it copies */
+    function settle() {
+      if (!on()) return;
+      var k = current();
+      if (k === 0) go(n, false);
+      else if (k === n + 1) go(1, false);
+      light();
+    }
+    var rest;
+    strip.addEventListener("scroll", function () {
+      light();
+      if (!("onscrollend" in window)) { clearTimeout(rest); rest = setTimeout(settle, 150); }
+    }, { passive: true });
+    if ("onscrollend" in window) strip.addEventListener("scrollend", settle);
+
+    /* entering strip mode (load, or a resize down to a phone): start on the first item */
+    var wasOn = false;
+    function fit() {
+      var o = on();
+      if (o && !wasOn) go(1, false);
+      wasOn = o;
+      light();
+    }
+    window.addEventListener("resize", fit);
+    fit();
+  });
 
   /* ---------- heavy pictures load only near the screen (v2) ----------
      The ink drawings are masks of 50-320 KB each and the site captures are

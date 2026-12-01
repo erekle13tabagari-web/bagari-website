@@ -31,7 +31,9 @@ $enImg = New-Object System.Text.RegularExpressions.Regex('<img class="l en"[^>]*
 
 # relative asset references (not pages, anchors, mail or absolute URLs) become root paths
 $assetAttr = New-Object System.Text.RegularExpressions.Regex(
-  '\b(href|src|data-src|poster|data-art-[a-z-]+)="(?!https?:|/|#|mailto:|tel:|data:|javascript:)([^"]+)"')
+  '\b(href|src|data-src|poster|data-poster|data-poster-sm|data-art-[a-z-]+)="(?!https?:|/|#|mailto:|tel:|data:|javascript:)([^"]+)"')
+# a srcset lists several files, each with its width ("a.webp 480w, b.webp 960w"): each one resolved
+$srcsetAttr = New-Object System.Text.RegularExpressions.Regex('\b(srcset|data-srcset)="([^"]+)"')
 $cssUrl = New-Object System.Text.RegularExpressions.Regex(
   "url\((['""]?)(?!https?:|/|data:|#)([^'"")]+)\1\)")
 
@@ -82,6 +84,16 @@ foreach ($rel in $pages) {
     $u = New-Object System.Uri($base, $v)
     # keep the fragment: a pictogram is sprite.svg#i-arrow
     return $m.Groups[1].Value + '="' + $u.PathAndQuery + $u.Fragment + '"'
+  })
+  $t = $srcsetAttr.Replace($t, {
+    param($m)
+    $items = foreach ($item in ($m.Groups[2].Value -split ',')) {
+      $bits = $item.Trim() -split '\s+', 2
+      if ($bits[0] -match '^(https?:|/|data:)') { $item.Trim(); continue }
+      $u = New-Object System.Uri($base, $bits[0])
+      if ($bits.Count -gt 1) { $u.PathAndQuery + ' ' + $bits[1] } else { $u.PathAndQuery }
+    }
+    return $m.Groups[1].Value + '="' + ($items -join ', ') + '"'
   })
   $t = $cssUrl.Replace($t, {
     param($m)

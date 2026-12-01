@@ -649,12 +649,24 @@
       }
       if (box.classList.contains("ink")) box.classList.add("is-near");
       Array.prototype.forEach.call(box.querySelectorAll("img[data-src]"), function (img) {
-        if (img.getClientRects().length) { img.src = img.getAttribute("data-src"); img.removeAttribute("data-src"); }
+        if (!img.getClientRects().length) return;
+        /* smaller copies for smaller screens (data-srcset + sizes): set before
+           src, so the browser fetches only the one it picks */
+        var set = img.getAttribute("data-srcset");
+        if (set) { img.srcset = set; img.removeAttribute("data-srcset"); }
+        img.src = img.getAttribute("data-src"); img.removeAttribute("data-src");
       });
       /* a recorded site (video[data-lazy]): its sources load now, and it plays
          muted on a loop, unless motion is reduced: then its poster stays */
       Array.prototype.forEach.call(box.querySelectorAll("video[data-lazy]"), function (v) {
         v.removeAttribute("data-lazy");
+        /* its still frame, sized to the screen: a poster attribute would load
+           the big one for everyone as the page opens */
+        var big = v.getAttribute("data-poster"), small = v.getAttribute("data-poster-sm");
+        if (big) {
+          var need = v.getBoundingClientRect().width * (window.devicePixelRatio || 1);
+          v.poster = small && need <= 680 ? small : big;
+        }
         Array.prototype.forEach.call(v.querySelectorAll("source[data-src]"), function (s) {
           s.src = s.getAttribute("data-src"); s.removeAttribute("data-src");
         });

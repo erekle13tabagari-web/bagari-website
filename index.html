@@ -30,7 +30,7 @@
 
 <link rel="preload" as="font" type="font/woff2" href="brand/type/helvetica-neue-geo-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="brand/type/helvetica-neue-geo-700.woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202612011655">
+<link rel="stylesheet" href="css/style.css?v=202612021817">
 
 <script>
   /* before first paint: the edition, the language, the page change and the logo, once */
@@ -49,6 +49,46 @@
       var l = localStorage.getItem("bagari-lang");
       if (d.getAttribute("data-page-lang") === "en" && (l === "ka" || (!l && (navigator.language || "").toLowerCase().indexOf("ka") === 0))) location.replace("/ka" + (location.pathname === "/" ? "/" : location.pathname) + location.search + location.hash);
     } catch (e) {}
+  })();
+</script>
+<script>
+  /* Christmas, 1 December to 14 January: the homepage opens on a short greeting
+     (.xmas, at the top of <body>), once per tab. Never under reduced motion or
+     for robots; ?xmas plays it anyway, ?noxmas leaves it out. CSS times it; this
+     notes when it starts to leave (the page's own entrance begins then) and
+     takes it out of the page once it has gone. Counted as seen only then, so a
+     visitor sent on to /ka/ before it ends still gets it there. The whole season
+     also sets html.xmas-season before first paint: the hero's toys hang then. */
+  (function () {
+    var d = document.documentElement, q = location.search, now = new Date(), m = now.getMonth();
+    var force = /[?&]xmas\b/.test(q);
+    if (/[?&]noxmas\b/.test(q) || !(force || m === 11 || (m === 0 && now.getDate() <= 14))) return;
+    d.classList.add("xmas-season");
+    try {
+      if (!force && (sessionStorage.getItem("bagari-xmas") ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches || /bot|crawl|spider|slurp/i.test(navigator.userAgent))) return;
+    } catch (e) { return; }
+    d.classList.add("xmas-on");
+    var left = false, gone = false;
+    function leave() {
+      if (left) return;
+      left = true;
+      d.classList.add("xmas-out");
+      window.dispatchEvent(new Event("bagari:xmas-out"));
+    }
+    function end() {
+      if (gone) return;
+      gone = true;
+      leave();
+      d.classList.remove("xmas-on", "xmas-out", "xmas-skip");
+      var x = document.querySelector(".xmas");
+      if (x) x.parentNode.removeChild(x);
+      try { sessionStorage.setItem("bagari-xmas", "1"); } catch (e) {}
+    }
+    document.addEventListener("animationstart", function (e) { if (/^xmas-leave/.test(e.animationName)) leave(); });
+    document.addEventListener("animationend", function (e) { if (/^xmas-leave/.test(e.animationName)) end(); });
+    setTimeout(end, 8000);   /* should the animation events never come */
+    window.bagariXmas = function () { if (!left) d.classList.add("xmas-skip"); };
   })();
 </script>
 <script type="application/ld+json">
@@ -83,6 +123,29 @@
 </script>
 </head>
 <body>
+
+<!-- ============ CHRISTMAS ============
+     1 December to 14 January, once per tab: ornaments drop in on their threads
+     (the mark on a ball, rosettes as snowflakes), snow falls and the wish wipes
+     up, then the green ground leaves upward like the page change. The <head>
+     script decides whether it plays; style.css draws and times it; main.js adds
+     the snow and ends it early on a click, a key, the wheel or a touch. -->
+<div class="xmas ground-green" aria-hidden="true">
+  <div class="xmas-hang">
+    <span class="xmas-orn xmas-flake is-wide" style="--x:7%;--len:22vh;--size:clamp(2.5rem, 6vh, 4rem);--d:520ms"><i></i></span>
+    <span class="xmas-orn xmas-flake" style="--x:24%;--len:13vh;--size:clamp(4rem, 12vh, 7rem);--d:280ms"><i></i></span>
+    <span class="xmas-orn xmas-ball" style="--x:50%;--len:19vh;--size:clamp(7rem, 24vh, 14rem);--d:100ms"><i></i></span>
+    <span class="xmas-orn xmas-flake" style="--x:76%;--len:5vh;--size:clamp(3.5rem, 10vh, 6rem);--d:400ms"><i></i></span>
+    <span class="xmas-orn xmas-ball is-plain is-wide" style="--x:92%;--len:12vh;--size:clamp(2.5rem, 7vh, 4rem);--d:620ms"><i></i></span>
+  </div>
+  <div class="xmas-words">
+    <p class="xmas-title">
+      <span class="xmas-line" style="--d:900ms"><span><span class="l en">Merry Christmas</span><span class="l ka">ᲒᲘᲚᲝᲪᲐᲕᲗ</span></span></span>
+      <span class="xmas-line" style="--d:980ms"><span><span class="l en">and Happy New Year.</span><span class="l ka">ᲨᲝᲑᲐ-ᲐᲮᲐᲚ ᲬᲔᲚᲡ.</span></span></span>
+    </p>
+  </div>
+  <button class="xmas-skip" type="button" tabindex="-1"><span class="l en">Skip</span><span class="l ka">ᲒᲐᲛᲝᲢᲝᲕᲔᲑᲐ</span></button>
+</div>
 
 <a class="skip" href="#main"><span class="l en">Skip to content</span><span class="l ka">შინაარსზე გადასვლა</span></a>
 
@@ -127,9 +190,17 @@
         <span class="wipe" style="--rv-delay:160ms"><span><span class="l en">Design.</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ.</span></span></span>
       </h1>
       <p class="hero-actions rv" style="--rv-delay:240ms">
-        <a class="btn btn-solid" href="start.html"><span class="l en">Start a project</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲘᲡ ᲓᲐᲬᲧᲔᲑᲐ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a>
+        <a class="btn btn-solid" href="start.html"><span class="l en">Start a project</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲘᲡ ᲓᲐᲬᲧᲔᲑᲐ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="#work"><span class="l en">See the work</span><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span></a>
       </p>
+    </div>
+
+    <!-- Christmas toys, while html.xmas-season (the <head> script): under the header, top left, the ball with the mark
+         below the logo and a rosette close on either side (placed in rem from the gutter) -->
+    <div class="hero-toys" aria-hidden="true">
+      <span class="xmas-orn xmas-flake" style="--x:-0.5rem;--len:1rem;--size:3.5rem;--d:160ms"><i></i></span>
+      <span class="xmas-orn xmas-ball" style="--x:2.8rem;--len:3.5rem;--size:4.5rem;--d:60ms"><i></i></span>
+      <span class="xmas-orn xmas-flake" style="--x:5.9rem;--len:1.75rem;--size:2.75rem;--d:260ms"><i></i></span>
     </div>
 
     <div class="hero-art" aria-hidden="true" data-art-rest="brand/art/look-rest.svg?v=3" data-art-eye-open="brand/art/look-eye-open.svg?v=3" data-art-eye-closed="brand/art/look-eye-closed.svg?v=3" data-art-iris="brand/art/look-iris.svg?v=3">
@@ -202,7 +273,7 @@
               <span class="l en">Twenty years and 1,200+ projects, competing for commercial tenders. The enquiry form takes the specification as a file, not a phone call.</span>
               <span class="l ka">ოცი წელი და 1200+ პროექტი, კომერციულ ტენდერებში. ფორმა სპეციფიკაციას ფაილად იღებს და არა სატელეფონო ზარად.</span>
             </p>
-            <span class="arrow-link"><span class="l en">Case study</span><span class="l ka">ᲥᲔᲘᲡᲘ</span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></span>
+            <span class="arrow-link"><span class="l en">Case study</span><span class="l ka">ᲥᲔᲘᲡᲘ</span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></span>
           </div>
         </a>
         <!-- SLOT: the measured result. Restore the .work-result row here once
@@ -232,7 +303,7 @@
               <span class="l en">Heating, cooling, ventilation and water since 2006. We built the catalogue: four systems, nearly 400 products, a compare tool and a wishlist.</span>
               <span class="l ka">გათბობა, კონდიცირება, ვენტილაცია და წყალმომარაგება 2006 წლიდან. ავაწყვეთ კატალოგი: ოთხი სისტემა, თითქმის 400 პროდუქტი, შედარება და სასურველების სია.</span>
             </p>
-            <span class="arrow-link"><span class="l en">Case study</span><span class="l ka">ᲥᲔᲘᲡᲘ</span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></span>
+            <span class="arrow-link"><span class="l en">Case study</span><span class="l ka">ᲥᲔᲘᲡᲘ</span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></span>
           </div>
         </a>
         <!-- SLOT: the measured result. Restore the .work-result row here once
@@ -250,42 +321,42 @@
     <div class="svc-groups">
       <div class="svc-group rv">
         <div class="svc-group-head">
-          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-brush"/></svg>
+          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-brush"/></svg>
           <h3 class="label"><span class="l en">Brand</span><span class="l ka">ᲑᲠᲔᲜᲓᲘ</span></h3>
         </div>
         <ul class="svc-list">
-          <li><a href="services.html#logo"><span class="t"><span class="l en">Logo design</span><span class="l ka">ლოგოს დიზაინი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
-          <li><a href="services.html#mini-guide"><span class="t"><span class="l en">Logo and mini guide</span><span class="l ka">ლოგო და მინი-გაიდი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
-          <li><a href="services.html#identity"><span class="t"><span class="l en">Full identity with brandbook</span><span class="l ka">სრული იდენტობა და ბრენდბუქი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
+          <li><a href="services.html#logo"><span class="t"><span class="l en">Logo design</span><span class="l ka">ლოგოს დიზაინი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
+          <li><a href="services.html#mini-guide"><span class="t"><span class="l en">Logo and mini guide</span><span class="l ka">ლოგო და მინი-გაიდი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
+          <li><a href="services.html#identity"><span class="t"><span class="l en">Full identity with brandbook</span><span class="l ka">სრული იდენტობა და ბრენდბუქი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
         </ul>
       </div>
 
       <div class="svc-group rv" style="--rv-delay:100ms">
         <div class="svc-group-head">
-          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-website"/></svg>
+          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-website"/></svg>
           <h3 class="label"><span class="l en">Web</span><span class="l ka">ᲕᲔᲑᲘ</span></h3>
         </div>
         <ul class="svc-list">
-          <li><a href="services.html#web"><span class="t"><span class="l en">Web development</span><span class="l ka">ვებ-დეველოპმენტი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
-          <li><a href="services.html#front-end"><span class="t"><span class="l en">Front end only</span><span class="l ka">მხოლოდ ფრონტენდი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
+          <li><a href="services.html#web"><span class="t"><span class="l en">Web development</span><span class="l ka">ვებ-დეველოპმენტი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
+          <li><a href="services.html#front-end"><span class="t"><span class="l en">Front end only</span><span class="l ka">მხოლოდ ფრონტენდი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
         </ul>
       </div>
 
       <div class="svc-group rv" style="--rv-delay:200ms">
         <div class="svc-group-head">
-          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-consult"/></svg>
+          <svg class="picto" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-consult"/></svg>
           <h3 class="label"><span class="l en">Design and care</span><span class="l ka">ᲓᲘᲖᲐᲘᲜᲘ ᲓᲐ ᲛᲮᲐᲠᲓᲐᲭᲔᲠᲐ</span></h3>
         </div>
         <ul class="svc-list">
-          <li><a href="services.html#consulting"><span class="t"><span class="l en">Design consulting</span><span class="l ka">დიზაინ-კონსულტაცია</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
-          <li><a href="services.html#retainer"><span class="t"><span class="l en">Retainer</span><span class="l ka">რითეინერი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
-          <li><a href="services.html#care"><span class="t"><span class="l en">Care plan</span><span class="l ka">მხარდაჭერის გეგმა</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a></li>
+          <li><a href="services.html#consulting"><span class="t"><span class="l en">Design consulting</span><span class="l ka">დიზაინ-კონსულტაცია</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
+          <li><a href="services.html#retainer"><span class="t"><span class="l en">Retainer</span><span class="l ka">რითეინერი</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
+          <li><a href="services.html#care"><span class="t"><span class="l en">Care plan</span><span class="l ka">მხარდაჭერის გეგმა</span></span><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a></li>
         </ul>
       </div>
     </div>
 
     <div class="svc-more rv">
-      <a class="btn btn-solid" href="services.html"><span class="l en">All services</span><span class="l ka">ᲧᲕᲔᲚᲐ ᲡᲔᲠᲕᲘᲡᲘ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a>
+      <a class="btn btn-solid" href="services.html"><span class="l en">All services</span><span class="l ka">ᲧᲕᲔᲚᲐ ᲡᲔᲠᲕᲘᲡᲘ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a>
     </div>
   </section>
 
@@ -354,14 +425,14 @@
       <span class="l ka">მოგვწერეთ და ერთად <span class="brush">დავიწყოთ.</span></span>
     </h2>
     <div class="contact-actions rv" style="--rv-delay:180ms">
-      <a class="btn btn-solid" href="start.html"><span class="l en">Start a project</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲘᲡ ᲓᲐᲬᲧᲔᲑᲐ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-arrow"/></svg></a>
+      <a class="btn btn-solid" href="start.html"><span class="l en">Start a project</span><span class="l ka">ᲞᲠᲝᲔᲥᲢᲘᲡ ᲓᲐᲬᲧᲔᲑᲐ</span><svg class="btn-arrow" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-arrow"/></svg></a>
       <a class="btn btn-ghost" href="mailto:hello@bagari.studio?subject=Project%20enquiry%20for%20BAGARI"><span class="l en">Write to us</span><span class="l ka">ᲛᲝᲒᲕᲬᲔᲠᲔᲗ</span></a>
     </div>
     <div class="contact-lines rv">
-      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-mail"/></svg><span class="sr-only"><span class="l en">Email: </span><span class="l ka">ელფოსტა: </span></span><a href="mailto:hello@bagari.studio">hello@bagari.studio</a></p>
-      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-instagram"/></svg><span class="sr-only"><span class="l en">Instagram: </span><span class="l ka">ინსტაგრამი: </span></span><a href="https://instagram.com/13bagarii" target="_blank" rel="noopener">@13bagarii</a></p>
-      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-linkedin"/></svg><a href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener">LinkedIn</a></p>
-      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-youtube"/></svg><a href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener">YouTube</a></p>
+      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-mail"/></svg><span class="sr-only"><span class="l en">Email: </span><span class="l ka">ელფოსტა: </span></span><a href="mailto:hello@bagari.studio">hello@bagari.studio</a></p>
+      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-instagram"/></svg><span class="sr-only"><span class="l en">Instagram: </span><span class="l ka">ინსტაგრამი: </span></span><a href="https://instagram.com/13bagarii" target="_blank" rel="noopener">@13bagarii</a></p>
+      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-linkedin"/></svg><a href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener">LinkedIn</a></p>
+      <p><svg class="ci" aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-youtube"/></svg><a href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener">YouTube</a></p>
     </div>
   </section>
 
@@ -381,15 +452,15 @@
     </nav>
     <nav class="footer-col" aria-label="Contact">
       <h3 class="label"><span class="l en">Contact</span><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></h3>
-      <a class="fi" href="mailto:hello@bagari.studio"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-mail"/></svg>hello@<wbr>bagari.studio</a>
-      <a class="fi" href="https://instagram.com/13bagarii" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-instagram"/></svg>Instagram</a>
-      <a class="fi" href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-linkedin"/></svg>LinkedIn</a>
-      <a class="fi" href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-youtube"/></svg>YouTube</a>
+      <a class="fi" href="mailto:hello@bagari.studio"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-mail"/></svg>hello@<wbr>bagari.studio</a>
+      <a class="fi" href="https://instagram.com/13bagarii" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-instagram"/></svg>Instagram</a>
+      <a class="fi" href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-linkedin"/></svg>LinkedIn</a>
+      <a class="fi" href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-youtube"/></svg>YouTube</a>
     </nav>
   </div>
   <div class="footer-base">
     <span class="label">© 2026 BAGARI STUDIO<span class="l ka"> · ᲑᲐᲒᲐᲠᲘ ᲡᲢᲣᲓᲘᲝ</span></span>
-    <a class="footer-privacy label" href="privacy.html"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612011655#i-lock"/></svg><span class="l en">Privacy</span><span class="l ka">ᲙᲝᲜᲤᲘᲓᲔᲜᲪᲘᲐᲚᲣᲠᲝᲑᲐ</span></a>
+    <a class="footer-privacy label" href="privacy.html"><svg aria-hidden="true"><use href="brand/elements/bagari-pictograms.svg?v=202612021817#i-lock"/></svg><span class="l en">Privacy</span><span class="l ka">ᲙᲝᲜᲤᲘᲓᲔᲜᲪᲘᲐᲚᲣᲠᲝᲑᲐ</span></a>
     <span class="label">
       <span class="l en">Made with <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
       <span class="l ka">ᲨᲔᲥᲛᲜᲘᲚᲘ <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> ᲘᲗ</span>
@@ -401,7 +472,7 @@
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V2.5M3 7.5L8 2.5l5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>
 </a>
 
-<script src="js/main.js?v=202612011655"></script>
-<script src="js/look.js?v=202612011655" defer></script>
+<script src="js/main.js?v=202612021817"></script>
+<script src="js/look.js?v=202612021817" defer></script>
 </body>
 </html>

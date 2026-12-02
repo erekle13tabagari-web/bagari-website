@@ -1826,3 +1826,165 @@ html { scrollbar-width: thin; scrollbar-color: var(--green-40) transparent; }
    group, on the head's own ground, starts right at its rule */
 .section.svc-sec[class] { padding-top: var(--s-6); padding-bottom: var(--s-6); }   /* [class]: outweighs the ground-change rule under .section */
 .section.svc-sec.svc-join[class] { padding-top: 0; }
+
+/* ---------- Christmas: the homepage's opening greeting ----------
+   From 1 December to the Old New Year (14 January) the homepage opens on a
+   short greeting, once per tab (index.html; the <head> script there decides
+   whether it plays and takes it away once it has gone). On the green ground:
+   ornaments drop in on their threads and swing to rest (the mark on an
+   off-white ball, rosettes as snowflakes), snow falls (main.js, a canvas),
+   the wish wipes up like the hero's headline, and at 3.4 s the whole ground
+   leaves upward like the page change (560 ms). Meanwhile the page's own
+   entrance waits: the logo holds its first frame and the reveals hold back
+   until the greeting starts to leave. A click, a key, the wheel or a touch
+   ends it early (main.js). Fixed colours, the same in both editions. */
+.xmas { display: none; }
+.xmas-on .xmas {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  animation: xmas-leave var(--medium) var(--ease) 3.4s both;
+}
+.xmas-on.xmas-skip .xmas { animation: xmas-leave-now var(--medium) var(--ease) both; }
+@keyframes xmas-leave { to { transform: translateY(-100%); } }
+@keyframes xmas-leave-now { to { transform: translateY(-100%); } }
+/* snow (main.js): a canvas behind the content of the greeting and, in the season, of every green ground */
+.snow { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* the ornaments hang from the top edge; each swings from where its thread is tied */
+.xmas-hang { position: relative; flex: none; width: min(100%, 84rem); height: clamp(14rem, 50vh, 34rem); }
+.xmas-orn {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: calc(var(--len) + var(--size));
+  margin-left: calc(var(--size) / -2);
+  transform-origin: 50% 0;
+  animation: xmas-drop var(--slow) var(--ease) var(--d) both, xmas-swing 2.6s ease-in-out var(--d) both;
+}
+.xmas-orn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: calc(var(--len) + var(--size) * 0.1);
+  background: var(--green-40);
+  opacity: 0.6;
+}
+.xmas-orn > i { position: absolute; left: 0; bottom: 0; width: var(--size); height: var(--size); }
+@keyframes xmas-drop { from { translate: 0 -105%; } }
+@keyframes xmas-swing {
+  0%   { rotate: -7deg; }
+  28%  { rotate: 4.5deg; }
+  50%  { rotate: -2.4deg; }
+  70%  { rotate: 1.2deg; }
+  86%  { rotate: -0.5deg; }
+  100% { rotate: 0deg; }
+}
+/* the ball: the red glow (brandbook G3, red light falling onto slate, only red and
+   slate blended) lit from the top left, a green-40 cap, the mark in white (on red, all white) */
+.xmas-ball > i {
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #CB3534 0%, #C43434 22%, #AF3132 44%, #922E2F 64%, #712A2B 84%, #5A2728 100%);
+}
+.xmas-ball > i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--size) * -0.07);
+  width: calc(var(--size) * 0.2);
+  height: calc(var(--size) * 0.11);
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: var(--green-40);
+}
+.xmas-ball > i::after {
+  content: "";
+  position: absolute;
+  inset: 21% 23% 23% 21%;
+  background: #FFFFFF;
+  -webkit-mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+  mask: url("../brand/logo/bagari-mark.svg") center / contain no-repeat;
+}
+.xmas-ball.is-plain > i::after { display: none; }
+/* the star ornaments: the rosette (P2) in red, turning slowly as it hangs */
+.xmas-flake > i {
+  background: var(--red);
+  -webkit-mask: url("../brand/elements/bagari-rosette.svg") center / contain no-repeat;
+  mask: url("../brand/elements/bagari-rosette.svg") center / contain no-repeat;
+  animation: rosette-turn 40s linear infinite;
+}
+@media (max-width: 700px) { .xmas-orn.is-wide { display: none; } }
+
+/* the wish */
+.xmas-words { position: relative; padding: var(--s-4) var(--margin) 0; text-align: center; }
+.xmas-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 1rem + 4.4vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.xmas-title .l.ka { letter-spacing: 0; line-height: 1.1; font-size: 0.9em; }
+.xmas-line { display: block; overflow: hidden; margin-bottom: -0.2em; }
+.xmas-line > span { display: block; padding-bottom: 0.2em; animation: xmas-wipe var(--slow) var(--ease) var(--d) both; }
+@keyframes xmas-wipe { from { transform: translate3d(0, 100%, 0); } }
+.xmas-skip {
+  position: absolute;
+  right: var(--margin);
+  bottom: var(--s-4);
+  height: 2.5rem;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  font: 700 var(--t-label) / 1 var(--font);
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  animation: xmas-rise var(--medium) var(--ease) 0.8s both;
+}
+.xmas-skip .l.en { text-transform: uppercase; }
+.xmas-skip:hover { color: var(--text); border-color: currentColor; }
+@keyframes xmas-rise { from { opacity: 0; transform: translateY(0.75rem); } }
+
+/* the page's own entrance waits: the header logo holds its first frame until
+   the greeting starts to leave, then paints itself as usual */
+.xmas-on:not(.xmas-out) .site-header .brand,
+.xmas-on:not(.xmas-out) .site-header .brand::before,
+.xmas-on:not(.xmas-out) .site-header .brand::after,
+.xmas-on:not(.xmas-out) .site-header .brand .brand-l { animation-play-state: paused !important; }
+
+/* the hero's toys, all season (html.xmas-season, set in index.html's <head>):
+   three of the greeting's ornaments hang under the header at the top left. They
+   drop in with the page's entrance once per visit, like the logo (held while the
+   greeting is up), then lean with the scroll speed, like the marquee. The drop
+   starts behind the header's lower edge, so only that edge clips them. */
+.hero-toys { display: none; }
+.xmas-season .hero-toys {
+  display: block;
+  position: absolute;
+  top: var(--header-h);
+  left: max(var(--gutter), 2.5rem);
+  width: 8rem;
+  height: 9rem;
+  clip-path: inset(0 -50vw -50vh -50vw);
+  pointer-events: none;
+}
+.hero-toys .xmas-orn { animation: none; transform: rotate(calc(var(--vel, 0) * -10deg)); }
+.hero-toys .xmas-orn::before { height: calc(var(--len) + var(--size) * 0.12); background: linear-gradient(transparent, var(--green-40) 70%); }
+.js:not(.drawn) .hero-toys .xmas-orn { animation: xmas-drop var(--slow) var(--ease) var(--d) both, xmas-swing 2.6s ease-in-out var(--d) both; }
+.xmas-on:not(.xmas-out) .hero-toys .xmas-orn { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .hero-toys .xmas-orn { transform: none; } }
+/* phones: at 60%, a little in from the edge, so they stay clear of the eye drawing */
+@media (max-width: 700px) { .xmas-season .hero-toys { left: calc(var(--gutter) + 1rem); scale: 0.6; transform-origin: 0 0; } }
+/* very short screens (a phone on its side): the headline comes up to the header, so no toys */
+@media (max-height: 600px) { .xmas-season .hero-toys { display: none; } }

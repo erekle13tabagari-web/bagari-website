@@ -24,6 +24,106 @@
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
 
+  /* ---------- Christmas ----------
+   * From 1 December to the Old New Year (14 January) snow falls on every green
+   * ground, and the homepage opens on a short greeting (.xmas: index.html's
+   * <head> script sets html.xmas-on when it plays, style.css draws and times
+   * it). Never under reduced motion; ?noxmas leaves the snow out, ?xmas brings
+   * it on any day. */
+  var today = new Date();
+  var season = !/[?&]noxmas\b/.test(location.search) && !reduced.matches &&
+    (/[?&]xmas\b/.test(location.search) || today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 14));
+
+  /* snow on a canvas behind a box's content (.snow): off-white flakes, the big
+     ones nearer and faster, fading in over the first half second. `per` is the
+     area per flake in px², `alpha` how bright the brightest get. It draws only
+     between run() and halt(). */
+  function snow(box, per, alpha) {
+    var cv = document.createElement("canvas"), cx = cv.getContext && cv.getContext("2d");
+    if (!cx) return null;
+    cv.className = "snow";
+    box.appendChild(cv);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5), W = 0, H = 0, flakes = [], t0 = 0, last = 0, raf = 0;
+    function size() {
+      W = box.clientWidth; H = box.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      /* as many as the box is big, topped up if it grows (a tab opened in
+         the background measures 0 x 0 at first) */
+      for (var n = Math.min(240, Math.round(W * H / per)); flakes.length < n;) {
+        var r = 0.6 + Math.pow(Math.random(), 2) * 3;
+        flakes.push({ x: Math.random() * W, y: Math.random() * H, r: r, v: 16 + r * 20 + Math.random() * 10,
+                      p: Math.random() * 6.28, a: alpha * (0.3 + Math.random() * 0.7) });
+      }
+    }
+    function frame(t) {
+      if (!box.isConnected) { raf = 0; return; }
+      if (!t0) t0 = t;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0, fade = Math.min(1, (t - t0) / 500);
+      last = t;
+      if (!W && box.clientWidth) size();
+      cx.clearRect(0, 0, W, H);
+      cx.fillStyle = "#F1EEE7";
+      for (var k = 0; k < flakes.length; k++) {
+        var f = flakes[k];
+        f.p += dt;
+        f.y += f.v * dt;
+        f.x += Math.sin(f.p * 1.1) * 0.3;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        cx.globalAlpha = f.a * fade;
+        cx.beginPath();
+        cx.arc(f.x, f.y, f.r, 0, 6.2832);
+        cx.fill();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    size();
+    return {
+      size: size,
+      run: function () { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } },
+      halt: function () { if (raf) cancelAnimationFrame(raf); raf = 0; }
+    };
+  }
+
+  /* the green grounds: each snows only while it is on screen */
+  if (season && "IntersectionObserver" in window) (function () {
+    var bands = [], falls = [];
+    Array.prototype.forEach.call(document.querySelectorAll(".ground-green:not(.xmas)"), function (band) {
+      var f = snow(band, 9000, 0.7);
+      if (f) { bands.push(band); falls.push(f); }
+    });
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var f = falls[bands.indexOf(e.target)];
+        if (e.isIntersecting) f.run(); else f.halt();
+      });
+    });
+    bands.forEach(function (band) { watch.observe(band); });
+    window.addEventListener("resize", function () { falls.forEach(function (f) { f.size(); }); });
+  })();
+
+  /* the homepage greeting: its own snow, and a click, a key, the wheel or a
+     touch ends it early. Without .xmas-on the markup simply goes. */
+  var xmas = document.querySelector(".xmas");
+  if (xmas && !root.classList.contains("xmas-on")) { xmas.parentNode.removeChild(xmas); xmas = null; }
+  /* the page's own entrance (the reveals) waits until the greeting starts to leave */
+  function afterXmas(fn) {
+    if (root.classList.contains("xmas-on") && !root.classList.contains("xmas-out")) {
+      window.addEventListener("bagari:xmas-out", function go() { window.removeEventListener("bagari:xmas-out", go); fn(); });
+    } else fn();
+  }
+  if (xmas) (function () {
+    var ends = ["click", "keydown", "wheel", "touchstart"];
+    function skip() { if (window.bagariXmas) window.bagariXmas(); }
+    ends.forEach(function (n) { document.addEventListener(n, skip, { capture: true, passive: true }); });
+    afterXmas(function () { ends.forEach(function (n) { document.removeEventListener(n, skip, { capture: true, passive: true }); }); });
+    var fall = snow(xmas, 6000, 0.85);
+    if (!fall) return;
+    fall.run();
+    function fit() { if (xmas.isConnected) fall.size(); else window.removeEventListener("resize", fit); }
+    window.addEventListener("resize", fit);
+  })();
+
   /* BAGARI rises letter by letter, STUDIO last: one layer per letter, each the
      words' own mask cut to that letter (left and right insets, % of the words'
      box), the line it rises from (b), how far it rises (d: from wholly under
@@ -185,7 +285,7 @@
         all.forEach(function (el) { el.classList.add("is-in"); seen.unobserve(el); });
       });
     }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
-    Array.prototype.forEach.call(revealables, function (el) { seen.observe(el); });
+    afterXmas(function () { Array.prototype.forEach.call(revealables, function (el) { seen.observe(el); }); });
   }
 
   /* ---------- the scrub loop ----------

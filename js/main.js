@@ -285,7 +285,14 @@
         all.forEach(function (el) { el.classList.add("is-in"); seen.unobserve(el); });
       });
     }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
-    afterXmas(function () { Array.prototype.forEach.call(revealables, function (el) { seen.observe(el); }); });
+    /* the first screen (the homepage hero) comes in whole on arrival, its own
+       delays still staggering it: on a short laptop screen its buttons sit in
+       the bottom 12% and would otherwise wait for a scroll */
+    afterXmas(function () {
+      Array.prototype.forEach.call(revealables, function (el) {
+        if (el.closest(".hero-home")) el.classList.add("is-in"); else seen.observe(el);
+      });
+    });
   }
 
   /* ---------- the scrub loop ----------
@@ -552,12 +559,17 @@
      first scroll */
   var hint = document.querySelector(".scroll-hint");
   var hintNext = hint && document.querySelector(hint.getAttribute("href") + " h2");
+  var hintActs = hint && document.querySelector(".hero-home .hero-inner");
   var hintGone = false;
   function placeHint() {
     if (!hint) return;
     if (window.scrollY > 24) hintGone = true;
     var nextShows = hintNext && hintNext.getBoundingClientRect().top < window.innerHeight * 0.88;
-    root.classList.toggle("hint-off", hintGone || !!nextShows);
+    /* nor over the hero's buttons, when they reach down into its strip */
+    /* (measured on their box, which does not move: they rise 20 px as they come in) */
+    var acts = hintActs && hintActs.getBoundingClientRect().bottom -
+      parseFloat(getComputedStyle(hintActs).paddingBottom) > window.innerHeight - 76;
+    root.classList.toggle("hint-off", hintGone || !!nextShows || !!acts);
   }
   function onScroll() {
     var y = window.scrollY;
@@ -767,8 +779,11 @@
           var need = v.getBoundingClientRect().width * (window.devicePixelRatio || 1);
           v.poster = small && need <= 680 ? small : big;
         }
+        /* phones take the light cut (data-src-sm: 640 px, 30 fps) when there is one */
+        var phone = matchMedia("(max-width: 700px)").matches;
         Array.prototype.forEach.call(v.querySelectorAll("source[data-src]"), function (s) {
-          s.src = s.getAttribute("data-src"); s.removeAttribute("data-src");
+          s.src = (phone && s.getAttribute("data-src-sm")) || s.getAttribute("data-src");
+          s.removeAttribute("data-src");
         });
         v.muted = true;
         v.load();

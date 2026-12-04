@@ -27,7 +27,7 @@
 
 <link rel="preload" as="font" type="font/woff2" href="/brand/type/helvetica-neue-geo-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/brand/type/helvetica-neue-geo-700.woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=202612041206">
+<link rel="stylesheet" href="/css/style.css?v=202612041323">
 
 <script>
   /* before first paint: the edition, the language, the page change and the logo, once */
@@ -71,10 +71,10 @@
   </button>
   <div class="header-panel" id="menuPanel">
     <nav class="site-nav nav-left" aria-label="Main">
-      <a href="drawings.html"><span class="l ka"><span class="nav-long">ᲕᲘᲠᲢᲣᲐᲚᲣᲠᲘ </span>ᲒᲐᲚᲔᲠᲔᲐ</span></a>
       <a href="index.html#work"><span class="l ka">ᲜᲐᲛᲣᲨᲔᲕᲠᲔᲑᲘ</span></a>
       <a href="services.html"><span class="l ka">ᲡᲔᲠᲕᲘᲡᲔᲑᲘ</span></a>
       <a href="index.html#studio"><span class="l ka">ᲡᲢᲣᲓᲘᲐ</span></a>
+      <a href="drawings.html"><span class="l ka"><span class="nav-long">ᲕᲘᲠᲢᲣᲐᲚᲣᲠᲘ </span>ᲒᲐᲚᲔᲠᲔᲐ</span></a>
       <a href="index.html#contact"><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></a>
     </nav>
     <div class="site-nav nav-right">
@@ -144,6 +144,9 @@
           <label class="check"><input type="checkbox" name="services" value="front-end"><span class="l ka">მხოლოდ ფრონტენდი</span></label>
           <label class="check"><input type="checkbox" name="services" value="consulting"><span class="l ka">დიზაინ-კონსულტაცია</span></label>
           <label class="check"><input type="checkbox" name="services" value="retainer"><span class="l ka">რითეინერი</span></label>
+          <label class="check"><input type="checkbox" name="services" value="package"><span class="l ka">პაკეტი: ბრენდბუქი და ვებსაიტი</span></label>
+          <label class="check"><input type="checkbox" name="services" value="care-plan"><span class="l ka">მხარდაჭერის გეგმა არსებული ვებსაიტისთვის</span></label>
+          <label class="check"><input type="checkbox" name="services" value="seo-growth"><span class="l ka">SEO ზრდა</span></label>
           <label class="check"><input type="checkbox" name="services" value="unsure"><span class="l ka">ჯერ არ ვიცი</span></label>
         </div>
       </fieldset>
@@ -158,9 +161,10 @@
 
         <div class="field">
           <p class="flabel"><span class="l ka">03 · ვინ არის თქვენი ტიპური მომხმარებელი? (მონიშნეთ ყველა შესაბამისი)</span></p>
-          <label class="check"><input type="checkbox" name="customer" value="locals"><span class="l ka">ადგილობრივები</span></label>
-          <label class="check"><input type="checkbox" name="customer" value="tourists"><span class="l ka">ტურისტები და უცხოელი სტუმრები</span></label>
+          <label class="check"><input type="checkbox" name="customer" value="locals"><span class="l ka">მომხმარებლები საქართველოში</span></label>
+          <label class="check"><input type="checkbox" name="customer" value="abroad"><span class="l ka">მომხმარებლები და სტუმრები საზღვარგარეთიდან</span></label>
           <label class="check"><input type="checkbox" name="customer" value="b2b"><span class="l ka">კომპანიები (B2B)</span></label>
+          <label class="check"><input type="checkbox" name="customer" value="public"><span class="l ka">სახელმწიფო სექტორი და ტენდერები</span></label>
           <label class="check"><input type="checkbox" name="customer" value="other"><span class="l ka">სხვა</span></label>
         </div>
 
@@ -175,12 +179,13 @@
 
         <div class="field">
           <p class="flabel"><span class="l ka">05 · რა არის ის ერთი, ყველაზე მნიშვნელოვანი ქმედება, რომელიც ვიზიტორმა საიტზე უნდა შეასრულოს? (აირჩიეთ ერთი)</span></p>
-          <label class="check"><input type="radio" name="action" value="book"><span class="l ka">მაგიდის დაჯავშნა</span></label>
-          <label class="check"><input type="radio" name="action" value="call"><span class="l ka">დაგვირეკოს</span></label>
-          <label class="check"><input type="radio" name="action" value="menu"><span class="l ka">მენიუს / სერვისებისა და ფასების ნახვა</span></label>
-          <label class="check"><input type="radio" name="action" value="buy"><span class="l ka">ონლაინ ყიდვა</span></label>
-          <label class="check"><input type="radio" name="action" value="find"><span class="l ka">მოგვაკვნოს ადგილმდებარეობა</span></label>
-          <label class="check"><input type="radio" name="action" value="enquiry"><span class="l ka">გამოგვიგზავნოს შეკითხვა</span></label>
+          <label class="check"><input type="radio" name="action" value="enquiry"><span class="l ka">გამოგვიგზავნოს შეკითხვა ან ფასის მოთხოვნა</span></label>
+          <label class="check"><input type="radio" name="action" value="call"><span class="l ka">დაგვირეკოს ან მოგვწეროს</span></label>
+          <label class="check"><input type="radio" name="action" value="buy"><span class="l ka">ონლაინ იყიდოს</span></label>
+          <label class="check"><input type="radio" name="action" value="book"><span class="l ka">დაჯავშნოს მაგიდა, ვიზიტი ან შეხვედრა</span></label>
+          <label class="check"><input type="radio" name="action" value="browse"><span class="l ka">ნახოს პროდუქცია, სერვისები, მენიუ ან ფასები</span></label>
+          <label class="check"><input type="radio" name="action" value="download"><span class="l ka">ჩამოტვირთოს კატალოგი, ფასების სია ან სპეციფიკაცია</span></label>
+          <label class="check"><input type="radio" name="action" value="find"><span class="l ka">მოგვაგნოს: ოფისი, შოურუმი ან რესტორანი</span></label>
         </div>
 
         <div class="field">
@@ -271,16 +276,16 @@
     </nav>
     <nav class="footer-col" aria-label="Contact">
       <h3 class="label"><span class="l ka">ᲙᲝᲜᲢᲐᲥᲢᲘ</span></h3>
-      <a class="fi" href="mailto:hello@bagari.studio"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041206#i-mail"/></svg>hello@<wbr>bagari.studio</a>
-      <a class="fi" href="https://instagram.com/13bagarii" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041206#i-instagram"/></svg>Instagram</a>
-      <a class="fi" href="https://www.facebook.com/bagari.studio" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041206#i-facebook"/></svg>Facebook</a>
-      <a class="fi" href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041206#i-linkedin"/></svg>LinkedIn</a>
-      <a class="fi" href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041206#i-youtube"/></svg>YouTube</a>
+      <a class="fi" href="mailto:hello@bagari.studio"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041323#i-mail"/></svg>hello@<wbr>bagari.studio</a>
+      <a class="fi" href="https://instagram.com/13bagarii" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041323#i-instagram"/></svg>Instagram</a>
+      <a class="fi" href="https://www.facebook.com/bagari.studio" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041323#i-facebook"/></svg>Facebook</a>
+      <a class="fi" href="https://www.linkedin.com/company/bagari-studio/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041323#i-linkedin"/></svg>LinkedIn</a>
+      <a class="fi" href="https://www.youtube.com/channel/UC73wGY5iveg8ystPxgNR4eQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041323#i-youtube"/></svg>YouTube</a>
     </nav>
   </div>
   <div class="footer-base">
     <span class="label">© 2026 BAGARI STUDIO<span class="l ka"> · ᲑᲐᲒᲐᲠᲘ ᲡᲢᲣᲓᲘᲝ</span></span>
-    <a class="footer-privacy label" href="privacy.html"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041206#i-lock"/></svg><span class="l ka">ᲙᲝᲜᲤᲘᲓᲔᲜᲪᲘᲐᲚᲣᲠᲝᲑᲐ</span></a>
+    <a class="footer-privacy label" href="privacy.html"><svg aria-hidden="true"><use href="/brand/elements/bagari-pictograms.svg?v=202612041323#i-lock"/></svg><span class="l ka">ᲙᲝᲜᲤᲘᲓᲔᲜᲪᲘᲐᲚᲣᲠᲝᲑᲐ</span></a>
     <span class="label">
       
       <span class="l ka">ᲨᲔᲥᲛᲜᲘᲚᲘ <svg class="heart" viewBox="2 3 20 18.4" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> ᲘᲗ</span>
@@ -292,7 +297,7 @@
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V2.5M3 7.5L8 2.5l5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>
 </a>
 
-<script src="/js/main.js?v=202612041206"></script>
+<script src="/js/main.js?v=202612041323"></script>
 <script>
 (function () {
   "use strict";
